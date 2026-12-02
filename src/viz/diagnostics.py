@@ -30,7 +30,7 @@ plt.rcParams.update(
 CLUSTER_COLORS = {
     "Delhi-NCR": "#c0392b",
     "Nagpur": "#e67e22",
-    "Pune": "#2980b9",
+    "Chennai": "#2980b9",
 }
 
 MODEL_LABELS = {
@@ -58,17 +58,17 @@ def _load_json(path: Path) -> dict[str, Any]:
 def plot_01_data_audit(reports_dir: Path, figures_dir: Path) -> Path:
     audit = _load_json(reports_dir / "dataset_audit.json")
     yc = audit["yearly_cluster_summary"]
-    years = [2019, 2020, 2021, 2022, 2023, 2024]
+    years = [2019, 2020, 2021, 2022, 2023, 2024, 2025]
 
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.3))
 
-    # Left: Annual mean PM2.5 (2019-2024)
+    # Left: Annual mean PM2.5 (2019-2025)
     ax = axes[0]
-    for cl in ["Delhi-NCR", "Nagpur", "Pune"]:
+    for cl in ["Delhi-NCR", "Nagpur", "Chennai"]:
         vals = [yc.get(f"{cl}_{y}", {}).get("pm25_mean", np.nan) for y in years]
         ax.plot(years, vals, marker="o", linewidth=2.2, label=cl, color=CLUSTER_COLORS[cl])
     ax.axhline(40.0, color="#27ae60", linestyle="--", linewidth=1.3, label="NAAQS Annual (40 µg/m³)")
-    ax.set_title("Annual Mean PM2.5 Across Indian Urban Clusters (2019–2024)")
+    ax.set_title("Annual Mean PM2.5: North, Central & South India (2019–2025)")
     ax.set_xlabel("Year")
     ax.set_ylabel("Mean PM2.5 (µg/m³)")
     ax.set_xticks(years)
@@ -77,7 +77,7 @@ def plot_01_data_audit(reports_dir: Path, figures_dir: Path) -> Path:
     # Right: Calm (<1 m/s) vs Breezy (>3 m/s) Median PM2.5
     ax = axes[1]
     wd = audit["wind_dilution_empirical_check"]
-    clusters = ["Delhi-NCR", "Nagpur", "Pune"]
+    clusters = ["Delhi-NCR", "Nagpur", "Chennai"]
     x = np.arange(len(clusters))
     width = 0.34
     calm = [wd[c]["calm_ws_lt1_median_pm25"] for c in clusters]
@@ -116,7 +116,7 @@ def plot_02_benchmark(reports_dir: Path, figures_dir: Path) -> Path:
 
     fig, axes = plt.subplots(2, 3, figsize=(13.5, 7.2))
     splits = [
-        ("temporal_ood", "Temporal OOD (Test: 2024)"),
+        ("temporal_ood", "Temporal OOD (Test: 2025)"),
         ("spatial_heldout", "Spatial Held-Out Stations"),
     ]
     metrics = [
@@ -161,7 +161,7 @@ def plot_02_benchmark(reports_dir: Path, figures_dir: Path) -> Path:
 def plot_03_monotonicity_profiles(reports_dir: Path, figures_dir: Path) -> Path:
     prof = _load_json(reports_dir / "monotonicity_profiles.json")
     ws = prof["ws_grid"]
-    clusters = ["Delhi-NCR", "Nagpur", "Pune"]
+    clusters = ["Delhi-NCR", "Nagpur", "Chennai"]
 
     fig, axes = plt.subplots(1, 3, figsize=(13.2, 4.0), sharey=False)
     plot_models = ["HistGBR", "UnconstrainedMLP", "VayuPINN_lam0", "VayuPINN_mono"]
@@ -190,7 +190,7 @@ def plot_03_monotonicity_profiles(reports_dir: Path, figures_dir: Path) -> Path:
 
 def plot_04_ncap_audit(reports_dir: Path, figures_dir: Path) -> Path:
     ncap = _load_json(reports_dir / "ncap_2024_audit.json")
-    clusters = ["Delhi-NCR", "Nagpur", "Pune"]
+    clusters = ["Delhi-NCR", "Nagpur", "Chennai"]
 
     fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.4))
 
@@ -202,22 +202,22 @@ def plot_04_ncap_audit(reports_dir: Path, figures_dir: Path) -> Path:
     obs24 = [ncap["clusters"][c]["obs_2024_mean_pm25"] for c in clusters]
     norm24 = [ncap["clusters"][c]["meteo_normalized_2024_pm25"] for c in clusters]
 
-    ax.bar(x - w, base, w, label="2019–2023 Baseline", color="#95a5a6")
-    ax.bar(x, obs24, w, label="2024 Observed", color="#2c3e50")
-    ax.bar(x + w, norm24, w, label="2024 Meteo-Normalized", color="#16a085")
+    ax.bar(x - w, base, w, label="2019–2024 Baseline", color="#95a5a6")
+    ax.bar(x, obs24, w, label="2025 Observed", color="#2c3e50")
+    ax.bar(x + w, norm24, w, label="2025 Meteo-Normalized", color="#16a085")
     ax.axhline(40.0, color="#27ae60", linestyle="--", linewidth=1.3, label="NAAQS Annual (40 µg/m³)")
     ax.set_xticks(x)
     ax.set_xticklabels(clusters)
     ax.set_ylabel("Annual Mean PM2.5 (µg/m³)")
-    ax.set_title("2024 NCAP Compliance: Raw vs. Meteorology-Normalized")
+    ax.set_title("2025 NCAP Compliance: Raw vs. Meteorology-Normalized")
     ax.legend(frameon=False, fontsize=8)
 
-    # Right: Decomposition of 2024 Delta (Weather vs Emission Trend)
+    # Right: Decomposition of 2025 Delta (Weather vs Emission Trend)
     ax = axes[1]
     we = [ncap["clusters"][c]["weather_stagnation_effect_ugm3"] for c in clusters]
     em = [ncap["clusters"][c]["emission_trend_vs_baseline_ugm3"] for c in clusters]
     ax.bar(x - 0.18, we, 0.34, label="Weather Effect (+ = Stagnation)", color="#e67e22")
-    ax.bar(x + 0.18, em, 0.34, label="Emission/Source Trend vs 2019–23", color="#2980b9")
+    ax.bar(x + 0.18, em, 0.34, label="Emission/Source Trend vs 2019–24", color="#2980b9")
     ax.axhline(0.0, color="#333333", linewidth=1.0)
     for i in range(len(clusters)):
         ax.text(x[i] - 0.18, we[i] + (0.4 if we[i] >= 0 else -1.2), f"{we[i]:+.1f}", ha="center", fontsize=8.5)
@@ -225,7 +225,7 @@ def plot_04_ncap_audit(reports_dir: Path, figures_dir: Path) -> Path:
     ax.set_xticks(x)
     ax.set_xticklabels(clusters)
     ax.set_ylabel("PM2.5 Change (µg/m³)")
-    ax.set_title("2024 Attribution: Weather Stagnation vs. Emission Trend")
+    ax.set_title("2025 Attribution: Weather Stagnation vs. Emission Trend")
     ax.legend(frameon=False, fontsize=8)
 
     fig.tight_layout()
@@ -275,7 +275,7 @@ def plot_05_onnx_benchmark(reports_dir: Path, figures_dir: Path) -> Path:
     status = "PASS" if ob["drift_guardrail"]["int8_passed"] else "FAIL (Use FP32)"
     ax.set_xticks(x)
     ax.set_xticklabels(backends)
-    ax.set_ylabel("2024 Test MAE (µg/m³)")
+    ax.set_ylabel("2025 Test MAE (µg/m³)")
     ax.set_ylim(0, max(maes) * 1.25)
     ax.set_title(f"Accuracy-Drift Guardrail Check: INT8 {status}")
 
@@ -300,7 +300,7 @@ def plot_06_residual_and_grap_iv_pr(cfg: dict[str, Any], figures_dir: Path) -> P
     grap_iv = float(cfg["physics"]["grap_iv_severe_pm25"])
 
     model = load_saved_pinn(models_dir / "vayu_pinn_temporal_best.pt")
-    panel = load_modeling_panel(str(processed_dir / "vayu_hourly_2019_2024.parquet"), cfg)
+    panel = load_modeling_panel(str(processed_dir / "vayu_hourly_2019_2025.parquet"), cfg)
     split = build_temporal_split(panel, cfg)
     prep = LeakFreePreprocessor.fit(split.train)
     x_test = prep.transform_raw(split.test)
@@ -334,7 +334,7 @@ def plot_06_residual_and_grap_iv_pr(cfg: dict[str, Any], figures_dir: Path) -> P
                label=f"Median ({np.median(mult_all):.2f}×)")
     ax.axvline(lo_b, color="#7f8c8d", linestyle=":", linewidth=1.2, label=f"Bounds [{lo_b:.2f}×, {hi_b:.2f}×]")
     ax.axvline(hi_b, color="#7f8c8d", linestyle=":", linewidth=1.2)
-    ax.set_title("Bounded Residual Multiplier Distribution (2024 Test)")
+    ax.set_title("Bounded Residual Multiplier Distribution (2025 Test)")
     ax.set_xlabel("exp(1.2 · tanh(MLP_res(x)))")
     ax.set_ylabel("Density")
     ax.legend(frameon=False, fontsize=8.5)
@@ -354,7 +354,7 @@ def plot_06_residual_and_grap_iv_pr(cfg: dict[str, Any], figures_dir: Path) -> P
     base_rate = float(y_true_sev.mean())
     ax.axhline(base_rate, color="#95a5a6", linestyle=":", linewidth=1.2,
                label=f"Base Rate ({base_rate*100:.1f}%)")
-    ax.set_title("GRAP-IV Severe Episode (>250 µg/m³) Precision-Recall (2024)")
+    ax.set_title("GRAP-IV Severe Episode (>250 µg/m³) Precision-Recall (2025)")
     ax.set_xlabel("Recall (Severe Episode Detection Rate)")
     ax.set_ylabel("Precision")
     ax.set_xlim(0.0, 1.0)
@@ -383,7 +383,7 @@ def plot_07_wind_ood_extrapolation(reports_dir: Path, figures_dir: Path) -> Path
 
     fig, ax = plt.subplots(figsize=(10.5, 5.2))
     styles = [
-        ("Actual Data", "Actual CPCB Data (2024)", "#111111", "-o", 2.8),
+        ("Actual Data", "Actual CPCB Data (2025)", "#111111", "-o", 2.8),
         ("HistGBR", f"HistGBR (OOD MAE={ood_m['HistGBR']['mae']:.1f})", "#d95f02", "--", 2.0),
         ("UnconstrainedMLP", f"MLP Unconstrained (OOD MAE={ood_m['UnconstrainedMLP']['mae']:.1f})", "#e7298a", "--", 2.0),
         ("PhysicsBox", f"Physics Box Only (OOD MAE={ood_m['PhysicsBox']['mae']:.1f})", "#7570b3", "-", 1.9),
@@ -399,9 +399,9 @@ def plot_07_wind_ood_extrapolation(reports_dir: Path, figures_dir: Path) -> Path
 
     ymax = max(max(v) for v in curves.values())
     ax.text(lo_gap * 0.45, ymax * 0.94, "In-Distribution\n(Train: WS ≤ 2.5 m/s)", ha="center", fontsize=8.8, color="#333333")
-    ax.text(hi_gap + 1.8, ymax * 0.94, "Unseen High-Wind OOD Extrapolation\n(Test: WS > 3.0 m/s, 2024)", ha="center", fontsize=8.8, color="#333333")
+    ax.text(hi_gap + 1.8, ymax * 0.94, "Unseen High-Wind OOD Extrapolation\n(Test: WS > 3.0 m/s, 2025)", ha="center", fontsize=8.8, color="#333333")
 
-    ax.set_title("PM2.5 Extrapolation to Unseen High-Wind Ventilation Regimes (Delhi-NCR 2024)")
+    ax.set_title("PM2.5 Extrapolation to Unseen High-Wind Ventilation Regimes (Delhi-NCR 2025)")
     ax.set_xlabel("Wind Speed v_wind (m/s)  [Train ≤ 2.5 m/s | Test > 3.0 m/s]")
     ax.set_ylabel("Binned Mean PM2.5 (µg/m³)")
     ax.legend(frameon=True, facecolor="white", framealpha=0.92, loc="lower left", fontsize=8.5)

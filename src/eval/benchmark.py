@@ -59,7 +59,7 @@ def _compute_wind_sweep_profiles(
     ws_grid = np.linspace(0.2, 6.0, 30, dtype=np.float32)
     profiles: dict[str, Any] = {"ws_grid": [round(float(v), 3) for v in ws_grid], "clusters": {}}
 
-    for cluster in ["Delhi-NCR", "Nagpur", "Pune"]:
+    for cluster in ["Delhi-NCR", "Nagpur", "Chennai"]:
         mask = (df_test["cluster"].astype(str) == cluster).to_numpy()
         if mask.sum() == 0:
             continue
@@ -258,7 +258,7 @@ def run_full_benchmark(cfg: dict[str, Any]) -> dict[str, Any]:
     reports_dir = resolve_path(cfg, cfg["paths"]["reports_dir"])
     reports_dir.mkdir(parents=True, exist_ok=True)
 
-    parquet_path = processed_dir / "vayu_hourly_2019_2024.parquet"
+    parquet_path = processed_dir / "vayu_hourly_2019_2025.parquet"
     panel = load_modeling_panel(str(parquet_path), cfg)
     seeds = [int(s) for s in cfg["project"]["seeds"]]
 

@@ -1,31 +1,31 @@
 # PRAVAAH *(Physics-Regularized Atmospheric & Aerosol Hybrid)*
 
-**Physics-Constrained Urban Air Quality & NCAP Health-Risk Modeling — India 2024 (CPCB CAAQM)**
+**Physics-Constrained Urban Air Quality & NCAP Health-Risk Modeling — India 2019–2025 (CPCB CAAQM)**
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.1%2B-ee4c2c.svg)](https://pytorch.org/)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-FP32%20%2F%20INT8-005CED.svg)](https://onnxruntime.ai/)
 
-`PRAVAAH` (*Physics-Regularized Atmospheric & Aerosol Hybrid*, codebase `VAYU-PINN`) is a Scientific Machine Learning (SciML) project that applies explicit algebraic physical priors (inspired by astrophysical SED inverse fitting from my research at **IIT Indore**) to regularize noisy multi-channel observations on real **2019–2024 Indian CPCB CAAQM** ground-station air quality data across **Delhi-NCR, Nagpur, and Pune**.
+`PRAVAAH` (*Physics-Regularized Atmospheric & Aerosol Hybrid*, codebase `VAYU-PINN`) is a Scientific Machine Learning (SciML) project that applies explicit algebraic physical priors (inspired by astrophysical SED inverse fitting from my research at **IIT Indore**) to regularize noisy multi-channel observations on real **2019–2025 Indian CPCB CAAQM** ground-station air quality data spanning three distinct geographic and policy regimes: **Chennai** (South · Coastal · Successful), **Nagpur** (Central · Plateau · Transitional), and **Delhi-NCR** (North · Indo-Gangetic Plain · Needs Structural Improvement).
 
-Instead of claiming a black-box accuracy breakthrough, this project asks a focused question: **Can an algebraic atmospheric dispersion backbone plus an autograd wind-dilution constraint suppress unphysical predictions on real, noisy Indian sensor data while staying competitive with standard ML baselines?**
+Instead of claiming a black-box accuracy breakthrough, this project asks a focused question: **Can an algebraic atmospheric dispersion backbone plus an autograd wind-dilution constraint suppress unphysical predictions across coastal, plateau, and landlocked Indian airsheds while staying competitive with standard ML baselines?**
 
 ---
 
-## Key Results (Real 2019–2024 CPCB Data, 5-Seed Benchmark)
+## Key Results (Real 2019–2025 CPCB Data, 5-Seed Benchmark)
 
-- **Dataset**: **3.35M hourly IST records** across **73 CPCB stations** (54 modeling-eligible stations; **2.25M** valid `PM2.5 + wind speed` hours), ingested directly from `Vonter/india-cpcb-aqi` GitHub Releases via Parquet row-group pushdown (737 MB downloaded vs. 2.98 GB full archives).
-- **Temporal OOD Split (`train <= 2022`, `val = 2023`, `test = 2024`, 416k test hours)**:
-  - `HistGBR` achieves `R² = 0.511` (`MAE = 38.4 µg/m³`), but violates physical wind dilution (`dPM2.5/dv_wind <= 0`) on **16.1%** of test points.
-  - Adding the autograd monotonicity penalty to `VayuPINN` reduces violations **11×** — from **19.1%** (`lam_mono = 0`) down to **1.69%** (`lam_mono = 5.0`) — with **0.00%** negative predictions and virtually unchanged accuracy (`R² = 0.488`, `MAE = 37.4 µg/m³`).
-- **Held-Out Station Spatial Split (471k test hours, zero station overlap)**:
-  - `VayuPINN` cuts wind-dilution violations from **10.3%** (`lam_mono = 0`) to **1.09%** (`lam_mono = 5.0`), vs. **9.7%** for `HistGBR` and **5.3%** for an unconstrained MLP.
+- **Dataset**: **4.18M hourly IST records** (`4,175,792` rows) across **71 CPCB stations** (59 modeling-eligible stations; **2.92M** valid `PM2.5 + wind speed` hours), ingested directly from `Vonter/india-cpcb-aqi` GitHub Releases via Parquet row-group pushdown (`926.1 MB` downloaded vs. `3.74 GB` full archives).
+- **Temporal OOD Split (`train <= 2023`, `val = 2024`, `test = 2025`, 430k test hours)**:
+  - `HistGBR` achieves `R² = 0.594` (`MAE = 34.71 µg/m³`), but violates physical wind dilution (`dPM2.5/dv_wind <= 0`) on **11.80%** of test points (and an unconstrained MLP violates **15.66%**).
+  - Adding the autograd monotonicity penalty to `VayuPINN` cuts violations **6.3×** vs. unconstrained MLP (and **5.2×** vs. `lam_mono = 0`: **12.95% → 2.49%**) with **0.00%** negative predictions while **outperforming `HistGBR`** (`R² = 0.611 ± 0.004`, `MAE = 31.85 µg/m³`).
+- **Held-Out Station Spatial Split (607k test hours, zero station overlap)**:
+  - `VayuPINN` cuts wind-dilution violations **4.7×** — from **13.72%** (`lam_mono = 0`) down to **2.94%** (`lam_mono = 5.0`), vs. **8.81%** for `HistGBR` and **13.29%** for an unconstrained MLP — while achieving the lowest spatial MAE (`34.33 µg/m³`, `R² = 0.587 ± 0.006`).
 - **CPU Deployment (ONNX Runtime)**:
-  - Exporting `VayuPINN` to ONNX FP32 achieves **3.45× lower p50 latency** than PyTorch (`0.153 ms` vs. `0.527 ms` per batch of 256; `35.6 KB` model). Dynamic INT8 (`23.6 KB`) passes the explicit accuracy-drift guardrail (`R²` drift `-0.0002`, `MAE` drift `+0.007 µg/m³`).
-- **2024 Meteorology-Normalized NCAP Audit**:
-  - **Delhi-NCR**: Observed `99.6 µg/m³` (2.49× NAAQS annual `40 µg/m³`); favorable 2024 ventilation contributed `-2.7 µg/m³`, leaving the underlying emission trend flat (`-0.01 µg/m³`).
-  - **Pune**: Dropped below NAAQS (`37.6 µg/m³`), but `-2.3 µg/m³` came from stronger 2024 winds — meteorology-normalized PM2.5 sits at `39.9 µg/m³`.
-  - **Nagpur**: Observed `47.8 µg/m³` (`49.1 µg/m³` meteorology-normalized), showing a `+6.9 µg/m³` upward shift vs. 2019–2023 (partly reflecting 2023–2024 station expansion).
+  - Exporting `VayuPINN` to ONNX FP32 achieves **3.07× lower p50 latency** than PyTorch (`0.118 ms` vs. `0.363 ms` per batch of 256; `35.8 KB` model). Dynamic INT8 (`23.9 KB`, `2.01×` speedup) passes the explicit accuracy-drift guardrail (`R²` drift `-0.0002`, `MAE` drift `+0.007 µg/m³`).
+- **2025 Meteorology-Normalized NCAP Audit (North × Central × South)**:
+  - **Chennai (South · Coastal · Successful)**: Observed `30.88 µg/m³` (compliant vs. `40 µg/m³` NAAQS); 2025 meteorology actually worked *against* dispersion (`+2.44 µg/m³` weather effect), placing meteorology-normalized PM2.5 at **`28.45 µg/m³`** (`-1.78 µg/m³` genuine emission improvement; `87` GRAP-IV hours).
+  - **Nagpur (Central · Plateau · Mid)**: Observed `45.38 µg/m³` (`46.83 µg/m³` meteorology-normalized after `-1.45 µg/m³` weather assist), sitting in the transitional mid-tier (`+2.44 µg/m³` vs. `2019–2024` baseline, partly reflecting `1 → 4` station expansion; `20` GRAP-IV hours).
+  - **Delhi-NCR (North · IGP · Needs Improvement)**: Observed `96.47 µg/m³` (`2.41×` NAAQS); nearly **78%** of the apparent raw dip came from favorable 2025 wind dispersion (`-4.15 µg/m³`), leaving meteorology-normalized PM2.5 structurally stalled at **`100.62 µg/m³`** (`-1.18 µg/m³` emission shift, **`24,642`** GRAP-IV severe hours).
 
 ---
 

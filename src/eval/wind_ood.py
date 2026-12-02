@@ -34,14 +34,17 @@ def run_wind_ood_extrapolation(
     reports_dir = resolve_path(cfg, cfg["paths"]["reports_dir"])
     reports_dir.mkdir(parents=True, exist_ok=True)
 
-    panel = load_modeling_panel(str(processed_dir / "vayu_hourly_2019_2024.parquet"), cfg)
+    panel = load_modeling_panel(str(processed_dir / "vayu_hourly_2019_2025.parquet"), cfg)
     delhi = panel.loc[panel["cluster"] == "Delhi-NCR"].reset_index(drop=True)
     target_col = cfg["data"]["target_col"]
     grap_iv = float(cfg["physics"]["grap_iv_severe_pm25"])
+    tr_end = int(cfg["splits"]["temporal_train_end_year"])
+    val_yr = int(cfg["splits"]["temporal_val_year"])
+    test_yr = int(cfg["splits"]["temporal_test_year"])
 
-    train_pool = delhi.loc[(delhi["year"] <= 2022) & (delhi["ws"] <= train_ws_max)]
-    val_df = delhi.loc[(delhi["year"] == 2023) & (delhi["ws"] <= train_ws_max)].reset_index(drop=True)
-    eval_2024 = delhi.loc[delhi["year"] == 2024].reset_index(drop=True)
+    train_pool = delhi.loc[(delhi["year"] <= tr_end) & (delhi["ws"] <= train_ws_max)]
+    val_df = delhi.loc[(delhi["year"] == val_yr) & (delhi["ws"] <= train_ws_max)].reset_index(drop=True)
+    eval_2024 = delhi.loc[delhi["year"] == test_yr].reset_index(drop=True)
 
     train_df = train_pool.sample(n=min(100_000, len(train_pool)), random_state=seed).reset_index(drop=True)
 

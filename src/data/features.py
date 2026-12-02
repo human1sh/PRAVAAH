@@ -11,7 +11,7 @@ import pandas as pd
 METEO_COLS = ["ws", "rh", "at", "sr"]
 COPOLL_COLS = ["no2", "so2", "co", "ozone"]
 TIME_COLS = ["hour_sin", "hour_cos", "doy_sin", "doy_cos", "is_weekend"]
-CLUSTER_COLS = ["cluster_delhi", "cluster_nagpur", "cluster_pune"]
+CLUSTER_COLS = ["cluster_delhi", "cluster_nagpur", "cluster_chennai"]
 
 # Canonical 16-feature vector order:
 #   0: ws (m/s, physical wind speed — used directly by dispersion backbone & autograd)
@@ -39,7 +39,7 @@ def add_engineered_features(df: pd.DataFrame) -> pd.DataFrame:
 
     out["cluster_delhi"] = (out["cluster"] == "Delhi-NCR").astype(np.float32)
     out["cluster_nagpur"] = (out["cluster"] == "Nagpur").astype(np.float32)
-    out["cluster_pune"] = (out["cluster"] == "Pune").astype(np.float32)
+    out["cluster_chennai"] = (out["cluster"] == "Chennai").astype(np.float32)
     return out
 
 

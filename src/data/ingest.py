@@ -413,7 +413,7 @@ def ingest_all_years(
         ["cluster", "station_id", "timestamp_ist"]
     ).reset_index(drop=True)
 
-    unified_path = processed_dir / "vayu_hourly_2019_2024.parquet"
+    unified_path = processed_dir / "vayu_hourly_2019_2025.parquet"
     unified.to_parquet(unified_path, index=False, compression="snappy")
 
     manifest = {

@@ -110,8 +110,9 @@ def audit_dataframe(df: pd.DataFrame, cfg: dict[str, Any]) -> tuple[dict[str, An
         pm = grp[target_col].dropna()
         pm_ws = grp[[target_col, "ws"]].dropna()
         years_present = sorted(int(y) for y in grp["year"].unique())
-        has_2024 = 2024 in years_present
-        has_pre2024 = any(y <= 2023 for y in years_present)
+        test_yr = int(cfg["splits"]["temporal_test_year"])
+        has_test_yr = test_yr in years_present
+        has_pre_test = any(y < test_yr for y in years_present)
         station_rows.append(
             {
                 "cluster": str(cluster),
@@ -124,7 +125,7 @@ def audit_dataframe(df: pd.DataFrame, cfg: dict[str, Any]) -> tuple[dict[str, An
                 "years_active": len(years_present),
                 "first_year": years_present[0],
                 "last_year": years_present[-1],
-                "has_pre2024_and_2024": bool(has_pre2024 and has_2024),
+                "has_pre_test_and_test": bool(has_pre_test and has_test_yr),
                 "mean_pm25": round(float(pm.mean()), 2) if not pm.empty else np.nan,
                 "p95_pm25": round(float(pm.quantile(0.95)), 2) if not pm.empty else np.nan,
                 "grap_iv_hours": int((pm > grap_iv).sum()),
@@ -170,7 +171,7 @@ def run_dataset_audit(cfg: dict[str, Any], dataset_path: Path | None = None) -> 
     reports_dir = resolve_path(cfg, cfg["paths"]["reports_dir"])
     reports_dir.mkdir(parents=True, exist_ok=True)
 
-    path = dataset_path if dataset_path is not None else processed_dir / "vayu_hourly_2019_2024.parquet"
+    path = dataset_path if dataset_path is not None else processed_dir / "vayu_hourly_2019_2025.parquet"
     if not path.exists():
         raise FileNotFoundError(
             f"Unified dataset not found at {path}. Run `python main.py ingest` first."

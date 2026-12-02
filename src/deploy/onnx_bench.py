@@ -78,8 +78,8 @@ def export_and_benchmark_onnx(cfg: dict[str, Any]) -> dict[str, Any]:
     ckpt_path = models_dir / "vayu_pinn_temporal_best.pt"
     model = load_saved_pinn(ckpt_path)
 
-    # Load 2024 temporal test split for accuracy parity & drift verification
-    panel = load_modeling_panel(str(processed_dir / "vayu_hourly_2019_2024.parquet"), cfg)
+    # Load temporal test split for accuracy parity & drift verification
+    panel = load_modeling_panel(str(processed_dir / "vayu_hourly_2019_2025.parquet"), cfg)
     split = build_temporal_split(panel, cfg)
     prep = LeakFreePreprocessor.fit(split.train)
     x_test = prep.transform_raw(split.test)

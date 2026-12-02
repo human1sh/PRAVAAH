@@ -56,9 +56,9 @@ def test_vayu_pinn_nonneg_and_autograd_penalty_finite() -> None:
 def test_leak_free_temporal_and_spatial_splits() -> None:
     cfg = load_config()
     rows = []
-    for cl, prefix in [("Delhi-NCR", "d"), ("Nagpur", "n"), ("Pune", "p")]:
+    for cl, prefix in [("Delhi-NCR", "d"), ("Nagpur", "n"), ("Chennai", "c")]:
         for s in range(4):
-            for yr in [2021, 2022, 2023, 2024]:
+            for yr in [2022, 2023, 2024, 2025]:
                 rows.append(
                     {
                         "station_id": f"{prefix}_{s}",
@@ -81,9 +81,9 @@ def test_leak_free_temporal_and_spatial_splits() -> None:
     panel = add_engineered_features(pd.DataFrame(rows))
 
     t_split = build_temporal_split(panel, cfg)
-    assert t_split.train["year"].max() <= 2022
-    assert set(t_split.val["year"].unique()) == {2023}
-    assert set(t_split.test["year"].unique()) == {2024}
+    assert t_split.train["year"].max() <= 2023
+    assert set(t_split.val["year"].unique()) == {2024}
+    assert set(t_split.test["year"].unique()) == {2025}
 
     s_split = build_spatial_split(panel, cfg, seed=42)
     assert set(s_split.train["station_id"]).isdisjoint(s_split.val["station_id"])

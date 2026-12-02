@@ -20,139 +20,139 @@
     "is_weekend",
     "cluster_delhi",
     "cluster_nagpur",
-    "cluster_pune"
+    "cluster_chennai"
   ],
   "clusters": {
     "Delhi-NCR": {
-      "n_hours_2024": 358988,
-      "obs_2019_2023_mean_pm25": 102.26,
-      "obs_2024_mean_pm25": 99.56,
-      "raw_delta_vs_baseline": -2.7,
-      "weather_stagnation_effect_ugm3": -2.7,
-      "meteo_normalized_2024_pm25": 102.25,
-      "emission_trend_vs_baseline_ugm3": -0.01,
-      "ws_2019_2023_mean_ms": 1.134,
-      "ws_2024_mean_ms": 1.027,
+      "n_hours_2024": 337298,
+      "obs_2019_2023_mean_pm25": 101.8,
+      "obs_2024_mean_pm25": 96.47,
+      "raw_delta_vs_baseline": -5.33,
+      "weather_stagnation_effect_ugm3": -4.15,
+      "meteo_normalized_2024_pm25": 100.62,
+      "emission_trend_vs_baseline_ugm3": -1.18,
+      "ws_2019_2023_mean_ms": 1.116,
+      "ws_2024_mean_ms": 1.113,
       "naaqs_annual_compliant_raw": false,
       "naaqs_annual_compliant_meteo_norm": false,
-      "pct_hours_above_naaqs_24h": 56.1,
-      "grap_iv_observed_hours": 24915,
-      "grap_iv_predicted_hours": 8400,
+      "pct_hours_above_naaqs_24h": 52.69,
+      "grap_iv_observed_hours": 24642,
+      "grap_iv_predicted_hours": 14110,
       "model_2024_metrics": {
-        "r2": 0.4799,
-        "mae": 39.921,
-        "rmse": 67.884,
-        "grap_iv_f1": 0.3025,
-        "grap_iv_recall": 0.2022,
-        "grap_iv_precision": 0.5999,
+        "r2": 0.5934,
+        "mae": 36.036,
+        "rmse": 59.074,
+        "grap_iv_f1": 0.4416,
+        "grap_iv_recall": 0.3472,
+        "grap_iv_precision": 0.6064,
         "neg_violation_pct": 0.0
       },
       "monthly_2024": [
         {
           "month": 1,
-          "obs_pm25": 192.78,
-          "weather_effect": -0.37,
-          "meteo_norm_pm25": 193.15,
-          "grap_iv_hours": 6696
+          "obs_pm25": 144.81,
+          "weather_effect": -11.6,
+          "meteo_norm_pm25": 156.4,
+          "grap_iv_hours": 3379
         },
         {
           "month": 2,
-          "obs_pm25": 102.15,
-          "weather_effect": -2.68,
-          "meteo_norm_pm25": 104.83,
-          "grap_iv_hours": 863
+          "obs_pm25": 90.99,
+          "weather_effect": -5.86,
+          "meteo_norm_pm25": 96.85,
+          "grap_iv_hours": 616
         },
         {
           "month": 3,
-          "obs_pm25": 76.88,
-          "weather_effect": -3.48,
-          "meteo_norm_pm25": 80.35,
-          "grap_iv_hours": 293
+          "obs_pm25": 71.29,
+          "weather_effect": -2.03,
+          "meteo_norm_pm25": 73.32,
+          "grap_iv_hours": 339
         },
         {
           "month": 4,
-          "obs_pm25": 73.71,
-          "weather_effect": -2.54,
-          "meteo_norm_pm25": 76.25,
-          "grap_iv_hours": 417
+          "obs_pm25": 75.61,
+          "weather_effect": -0.34,
+          "meteo_norm_pm25": 75.95,
+          "grap_iv_hours": 327
         },
         {
           "month": 5,
-          "obs_pm25": 91.95,
-          "weather_effect": 3.39,
-          "meteo_norm_pm25": 88.56,
-          "grap_iv_hours": 871
+          "obs_pm25": 64.14,
+          "weather_effect": -4.41,
+          "meteo_norm_pm25": 68.55,
+          "grap_iv_hours": 349
         },
         {
           "month": 6,
-          "obs_pm25": 61.56,
-          "weather_effect": 2.21,
-          "meteo_norm_pm25": 59.35,
-          "grap_iv_hours": 200
+          "obs_pm25": 48.25,
+          "weather_effect": -3.02,
+          "meteo_norm_pm25": 51.27,
+          "grap_iv_hours": 8
         },
         {
           "month": 7,
-          "obs_pm25": 42.04,
-          "weather_effect": 0.93,
-          "meteo_norm_pm25": 41.11,
-          "grap_iv_hours": 38
+          "obs_pm25": 30.53,
+          "weather_effect": -1.33,
+          "meteo_norm_pm25": 31.86,
+          "grap_iv_hours": 2
         },
         {
           "month": 8,
-          "obs_pm25": 29.4,
-          "weather_effect": -0.2,
-          "meteo_norm_pm25": 29.6,
-          "grap_iv_hours": 17
+          "obs_pm25": 33.5,
+          "weather_effect": -1.24,
+          "meteo_norm_pm25": 34.73,
+          "grap_iv_hours": 7
         },
         {
           "month": 9,
-          "obs_pm25": 43.28,
-          "weather_effect": -0.26,
-          "meteo_norm_pm25": 43.54,
-          "grap_iv_hours": 43
+          "obs_pm25": 36.53,
+          "weather_effect": -1.98,
+          "meteo_norm_pm25": 38.51,
+          "grap_iv_hours": 1
         },
         {
           "month": 10,
-          "obs_pm25": 102.72,
-          "weather_effect": -4.73,
-          "meteo_norm_pm25": 107.45,
-          "grap_iv_hours": 996
+          "obs_pm25": 108.09,
+          "weather_effect": -6.49,
+          "meteo_norm_pm25": 114.58,
+          "grap_iv_hours": 1659
         },
         {
           "month": 11,
-          "obs_pm25": 219.11,
-          "weather_effect": -6.54,
-          "meteo_norm_pm25": 225.65,
-          "grap_iv_hours": 9556
+          "obs_pm25": 209.71,
+          "weather_effect": -6.21,
+          "meteo_norm_pm25": 215.91,
+          "grap_iv_hours": 9101
         },
         {
           "month": 12,
-          "obs_pm25": 153.13,
-          "weather_effect": -17.59,
-          "meteo_norm_pm25": 170.72,
-          "grap_iv_hours": 4925
+          "obs_pm25": 210.74,
+          "weather_effect": -4.2,
+          "meteo_norm_pm25": 214.93,
+          "grap_iv_hours": 8854
         }
       ]
     },
     "Nagpur": {
-      "n_hours_2024": 32414,
-      "obs_2019_2023_mean_pm25": 42.21,
-      "obs_2024_mean_pm25": 47.83,
-      "raw_delta_vs_baseline": 5.62,
-      "weather_stagnation_effect_ugm3": -1.24,
-      "meteo_normalized_2024_pm25": 49.06,
-      "emission_trend_vs_baseline_ugm3": 6.85,
-      "ws_2019_2023_mean_ms": 0.757,
-      "ws_2024_mean_ms": 1.074,
+      "n_hours_2024": 34113,
+      "obs_2019_2023_mean_pm25": 44.39,
+      "obs_2024_mean_pm25": 45.38,
+      "raw_delta_vs_baseline": 0.99,
+      "weather_stagnation_effect_ugm3": -1.45,
+      "meteo_normalized_2024_pm25": 46.83,
+      "emission_trend_vs_baseline_ugm3": 2.44,
+      "ws_2019_2023_mean_ms": 0.88,
+      "ws_2024_mean_ms": 1.036,
       "naaqs_annual_compliant_raw": false,
       "naaqs_annual_compliant_meteo_norm": false,
-      "pct_hours_above_naaqs_24h": 30.46,
-      "grap_iv_observed_hours": 36,
+      "pct_hours_above_naaqs_24h": 25.99,
+      "grap_iv_observed_hours": 20,
       "grap_iv_predicted_hours": 0,
       "model_2024_metrics": {
-        "r2": 0.2998,
-        "mae": 17.542,
-        "rmse": 26.488,
+        "r2": 0.5395,
+        "mae": 13.29,
+        "rmse": 19.211,
         "grap_iv_f1": 0.0,
         "grap_iv_recall": 0.0,
         "grap_iv_precision": 0.0,
@@ -161,198 +161,198 @@
       "monthly_2024": [
         {
           "month": 1,
-          "obs_pm25": 77.36,
-          "weather_effect": 1.32,
-          "meteo_norm_pm25": 76.04,
-          "grap_iv_hours": 1
+          "obs_pm25": 72.46,
+          "weather_effect": 0.07,
+          "meteo_norm_pm25": 72.39,
+          "grap_iv_hours": 8
         },
         {
           "month": 2,
-          "obs_pm25": 58.66,
-          "weather_effect": -2.99,
-          "meteo_norm_pm25": 61.65,
-          "grap_iv_hours": 0
-        },
-        {
-          "month": 3,
-          "obs_pm25": 53.09,
-          "weather_effect": -1.76,
-          "meteo_norm_pm25": 54.85,
-          "grap_iv_hours": 0
-        },
-        {
-          "month": 4,
-          "obs_pm25": 46.08,
-          "weather_effect": -6.34,
-          "meteo_norm_pm25": 52.42,
-          "grap_iv_hours": 0
-        },
-        {
-          "month": 5,
-          "obs_pm25": 43.0,
-          "weather_effect": -2.71,
-          "meteo_norm_pm25": 45.71,
-          "grap_iv_hours": 0
-        },
-        {
-          "month": 6,
-          "obs_pm25": 26.45,
-          "weather_effect": 0.89,
-          "meteo_norm_pm25": 25.56,
-          "grap_iv_hours": 0
-        },
-        {
-          "month": 7,
-          "obs_pm25": 16.67,
-          "weather_effect": -1.69,
-          "meteo_norm_pm25": 18.35,
-          "grap_iv_hours": 0
-        },
-        {
-          "month": 8,
-          "obs_pm25": 17.53,
-          "weather_effect": -2.14,
-          "meteo_norm_pm25": 19.67,
-          "grap_iv_hours": 0
-        },
-        {
-          "month": 9,
-          "obs_pm25": 25.58,
-          "weather_effect": -2.49,
-          "meteo_norm_pm25": 28.07,
-          "grap_iv_hours": 0
-        },
-        {
-          "month": 10,
-          "obs_pm25": 49.73,
-          "weather_effect": 0.51,
-          "meteo_norm_pm25": 49.22,
-          "grap_iv_hours": 0
-        },
-        {
-          "month": 11,
-          "obs_pm25": 83.83,
-          "weather_effect": -0.35,
-          "meteo_norm_pm25": 84.17,
-          "grap_iv_hours": 25
-        },
-        {
-          "month": 12,
-          "obs_pm25": 68.74,
-          "weather_effect": 1.52,
-          "meteo_norm_pm25": 67.23,
-          "grap_iv_hours": 10
-        }
-      ]
-    },
-    "Pune": {
-      "n_hours_2024": 24738,
-      "obs_2019_2023_mean_pm25": 41.55,
-      "obs_2024_mean_pm25": 37.56,
-      "raw_delta_vs_baseline": -3.99,
-      "weather_stagnation_effect_ugm3": -2.32,
-      "meteo_normalized_2024_pm25": 39.88,
-      "emission_trend_vs_baseline_ugm3": -1.67,
-      "ws_2019_2023_mean_ms": 0.647,
-      "ws_2024_mean_ms": 1.034,
-      "naaqs_annual_compliant_raw": true,
-      "naaqs_annual_compliant_meteo_norm": true,
-      "pct_hours_above_naaqs_24h": 15.54,
-      "grap_iv_observed_hours": 96,
-      "grap_iv_predicted_hours": 1,
-      "model_2024_metrics": {
-        "r2": -0.1476,
-        "mae": 22.387,
-        "rmse": 37.725,
-        "grap_iv_f1": 0.0,
-        "grap_iv_recall": 0.0,
-        "grap_iv_precision": 0.0,
-        "neg_violation_pct": 0.0
-      },
-      "monthly_2024": [
-        {
-          "month": 1,
-          "obs_pm25": 54.24,
-          "weather_effect": -11.04,
-          "meteo_norm_pm25": 65.27,
-          "grap_iv_hours": 15
-        },
-        {
-          "month": 2,
-          "obs_pm25": 50.76,
-          "weather_effect": -2.72,
-          "meteo_norm_pm25": 53.48,
-          "grap_iv_hours": 0
-        },
-        {
-          "month": 3,
-          "obs_pm25": 48.3,
-          "weather_effect": -0.8,
-          "meteo_norm_pm25": 49.1,
-          "grap_iv_hours": 21
-        },
-        {
-          "month": 4,
-          "obs_pm25": 42.06,
-          "weather_effect": -4.08,
-          "meteo_norm_pm25": 46.14,
-          "grap_iv_hours": 1
-        },
-        {
-          "month": 5,
-          "obs_pm25": 32.65,
-          "weather_effect": -3.28,
-          "meteo_norm_pm25": 35.93,
+          "obs_pm25": 53.6,
+          "weather_effect": 0.49,
+          "meteo_norm_pm25": 53.11,
           "grap_iv_hours": 2
         },
         {
+          "month": 3,
+          "obs_pm25": 58.5,
+          "weather_effect": -0.93,
+          "meteo_norm_pm25": 59.44,
+          "grap_iv_hours": 5
+        },
+        {
+          "month": 4,
+          "obs_pm25": 51.94,
+          "weather_effect": -1.28,
+          "meteo_norm_pm25": 53.22,
+          "grap_iv_hours": 0
+        },
+        {
+          "month": 5,
+          "obs_pm25": 35.82,
+          "weather_effect": -2.41,
+          "meteo_norm_pm25": 38.23,
+          "grap_iv_hours": 0
+        },
+        {
           "month": 6,
-          "obs_pm25": 16.93,
-          "weather_effect": 0.62,
-          "meteo_norm_pm25": 16.31,
+          "obs_pm25": 29.41,
+          "weather_effect": 0.58,
+          "meteo_norm_pm25": 28.82,
           "grap_iv_hours": 0
         },
         {
           "month": 7,
-          "obs_pm25": 12.81,
-          "weather_effect": 0.34,
-          "meteo_norm_pm25": 12.47,
-          "grap_iv_hours": 3
+          "obs_pm25": 21.05,
+          "weather_effect": 0.81,
+          "meteo_norm_pm25": 20.24,
+          "grap_iv_hours": 0
         },
         {
           "month": 8,
-          "obs_pm25": 13.6,
-          "weather_effect": 0.65,
-          "meteo_norm_pm25": 12.95,
-          "grap_iv_hours": 5
+          "obs_pm25": 22.31,
+          "weather_effect": 0.31,
+          "meteo_norm_pm25": 21.99,
+          "grap_iv_hours": 0
         },
         {
           "month": 9,
-          "obs_pm25": 18.69,
-          "weather_effect": 0.01,
-          "meteo_norm_pm25": 18.69,
-          "grap_iv_hours": 19
+          "obs_pm25": 22.66,
+          "weather_effect": -0.86,
+          "meteo_norm_pm25": 23.51,
+          "grap_iv_hours": 0
         },
         {
           "month": 10,
-          "obs_pm25": 34.8,
-          "weather_effect": -2.41,
-          "meteo_norm_pm25": 37.21,
-          "grap_iv_hours": 9
+          "obs_pm25": 43.67,
+          "weather_effect": -6.06,
+          "meteo_norm_pm25": 49.72,
+          "grap_iv_hours": 5
         },
         {
           "month": 11,
-          "obs_pm25": 67.75,
-          "weather_effect": -2.43,
-          "meteo_norm_pm25": 70.17,
-          "grap_iv_hours": 18
+          "obs_pm25": 69.34,
+          "weather_effect": -5.01,
+          "meteo_norm_pm25": 74.35,
+          "grap_iv_hours": 0
         },
         {
           "month": 12,
-          "obs_pm25": 45.89,
-          "weather_effect": -2.28,
-          "meteo_norm_pm25": 48.17,
-          "grap_iv_hours": 3
+          "obs_pm25": 64.73,
+          "weather_effect": -2.97,
+          "meteo_norm_pm25": 67.7,
+          "grap_iv_hours": 0
+        }
+      ]
+    },
+    "Chennai": {
+      "n_hours_2024": 58324,
+      "obs_2019_2023_mean_pm25": 30.22,
+      "obs_2024_mean_pm25": 30.88,
+      "raw_delta_vs_baseline": 0.66,
+      "weather_stagnation_effect_ugm3": 2.44,
+      "meteo_normalized_2024_pm25": 28.45,
+      "emission_trend_vs_baseline_ugm3": -1.78,
+      "ws_2019_2023_mean_ms": 2.375,
+      "ws_2024_mean_ms": 4.191,
+      "naaqs_annual_compliant_raw": true,
+      "naaqs_annual_compliant_meteo_norm": true,
+      "pct_hours_above_naaqs_24h": 10.3,
+      "grap_iv_observed_hours": 87,
+      "grap_iv_predicted_hours": 0,
+      "model_2024_metrics": {
+        "r2": 0.0975,
+        "mae": 15.64,
+        "rmse": 28.132,
+        "grap_iv_f1": 0.0,
+        "grap_iv_recall": 0.0,
+        "grap_iv_precision": 0.0,
+        "neg_violation_pct": 0.0
+      },
+      "monthly_2024": [
+        {
+          "month": 1,
+          "obs_pm25": 47.49,
+          "weather_effect": -0.14,
+          "meteo_norm_pm25": 47.63,
+          "grap_iv_hours": 17
+        },
+        {
+          "month": 2,
+          "obs_pm25": 35.64,
+          "weather_effect": 3.01,
+          "meteo_norm_pm25": 32.63,
+          "grap_iv_hours": 1
+        },
+        {
+          "month": 3,
+          "obs_pm25": 25.05,
+          "weather_effect": 3.47,
+          "meteo_norm_pm25": 21.58,
+          "grap_iv_hours": 14
+        },
+        {
+          "month": 4,
+          "obs_pm25": 20.44,
+          "weather_effect": 3.94,
+          "meteo_norm_pm25": 16.5,
+          "grap_iv_hours": 0
+        },
+        {
+          "month": 5,
+          "obs_pm25": 26.1,
+          "weather_effect": 3.26,
+          "meteo_norm_pm25": 22.83,
+          "grap_iv_hours": 1
+        },
+        {
+          "month": 6,
+          "obs_pm25": 23.48,
+          "weather_effect": 1.74,
+          "meteo_norm_pm25": 21.74,
+          "grap_iv_hours": 0
+        },
+        {
+          "month": 7,
+          "obs_pm25": 19.48,
+          "weather_effect": 1.54,
+          "meteo_norm_pm25": 17.94,
+          "grap_iv_hours": 0
+        },
+        {
+          "month": 8,
+          "obs_pm25": 21.13,
+          "weather_effect": 1.56,
+          "meteo_norm_pm25": 19.57,
+          "grap_iv_hours": 4
+        },
+        {
+          "month": 9,
+          "obs_pm25": 22.1,
+          "weather_effect": 1.89,
+          "meteo_norm_pm25": 20.21,
+          "grap_iv_hours": 1
+        },
+        {
+          "month": 10,
+          "obs_pm25": 29.76,
+          "weather_effect": 1.19,
+          "meteo_norm_pm25": 28.57,
+          "grap_iv_hours": 35
+        },
+        {
+          "month": 11,
+          "obs_pm25": 44.8,
+          "weather_effect": 4.54,
+          "meteo_norm_pm25": 40.26,
+          "grap_iv_hours": 5
+        },
+        {
+          "month": 12,
+          "obs_pm25": 55.24,
+          "weather_effect": 3.71,
+          "meteo_norm_pm25": 51.54,
+          "grap_iv_hours": 9
         }
       ]
     }

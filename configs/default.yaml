@@ -14,13 +14,13 @@ paths:
 data:
   source_name: "Vonter/india-cpcb-aqi (CPCB CAAQM Official Repository Mirror)"
   base_url: "https://github.com/Vonter/india-cpcb-aqi/releases/download/{year}/cpcb-air-quality-{year}.parquet"
-  years: [2019, 2020, 2021, 2022, 2023, 2024]
+  years: [2019, 2020, 2021, 2022, 2023, 2024, 2025]
   timezone: "Asia/Kolkata"
   # Target urban clusters (State -> Cities) for predicate-pushdown row-group filtering
   region_clusters:
-    Pune:
-      state: "Maharashtra"
-      cities: ["Pune"]
+    Chennai:
+      state: "Tamil Nadu"
+      cities: ["Chennai"]
     Nagpur:
       state: "Maharashtra"
       cities: ["Nagpur"]
@@ -53,9 +53,9 @@ data:
 
 splits:
   # (a) Strict temporal OOD split
-  temporal_train_end_year: 2022
-  temporal_val_year: 2023
-  temporal_test_year: 2024
+  temporal_train_end_year: 2023
+  temporal_val_year: 2024
+  temporal_test_year: 2025
   # (b) Held-out station spatial split (deterministic stratified by cluster)
   spatial_val_fraction: 0.15
   spatial_test_fraction: 0.20

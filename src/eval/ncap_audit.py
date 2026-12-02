@@ -34,7 +34,7 @@ def run_ncap_2024_audit(cfg: dict[str, Any]) -> dict[str, Any]:
     reports_dir = resolve_path(cfg, cfg["paths"]["reports_dir"])
     reports_dir.mkdir(parents=True, exist_ok=True)
 
-    panel = load_modeling_panel(str(processed_dir / "vayu_hourly_2019_2024.parquet"), cfg)
+    panel = load_modeling_panel(str(processed_dir / "vayu_hourly_2019_2025.parquet"), cfg)
     split = build_temporal_split(panel, cfg)
     prep = LeakFreePreprocessor.fit(split.train)
     model = load_saved_pinn(models_dir / "vayu_pinn_temporal_best.pt")
@@ -43,9 +43,10 @@ def run_ncap_2024_audit(cfg: dict[str, Any]) -> dict[str, Any]:
     naaqs_24h = float(cfg["physics"]["naaqs_24h_pm25"])
     grap_iv = float(cfg["physics"]["grap_iv_severe_pm25"])
     target_col = cfg["data"]["target_col"]
+    test_yr = int(cfg["splits"]["temporal_test_year"])
 
-    df_base = panel.loc[panel["year"] <= 2023].copy()
-    df_2024 = panel.loc[panel["year"] == 2024].copy()
+    df_base = panel.loc[panel["year"] < test_yr].copy()
+    df_2024 = panel.loc[panel["year"] == test_yr].copy()
 
     # Build 2019-2023 climatological meteorology table by (cluster, month, hour)
     x_base_raw = prep.transform_raw(df_base)
@@ -71,7 +72,7 @@ def run_ncap_2024_audit(cfg: dict[str, Any]) -> dict[str, Any]:
     pred_clim = predict_torch_batched(model, x_2024_clim)
 
     cluster_audits: dict[str, Any] = {}
-    for cluster in ["Delhi-NCR", "Nagpur", "Pune"]:
+    for cluster in ["Delhi-NCR", "Nagpur", "Chennai"]:
         b_mask = (df_base["cluster"].astype(str) == cluster).to_numpy()
         c_mask = (df_2024["cluster"].astype(str) == cluster).to_numpy()
 

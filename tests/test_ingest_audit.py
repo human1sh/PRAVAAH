@@ -18,13 +18,15 @@ def test_parse_region_targets_covers_all_three_clusters() -> None:
     cfg = load_config()
     state_to_cities, city_to_cluster = parse_region_targets(cfg)
 
+    assert "Tamil Nadu" in state_to_cities
+    assert "Chennai" in state_to_cities["Tamil Nadu"]
     assert "Maharashtra" in state_to_cities
-    assert {"Pune", "Nagpur"}.issubset(state_to_cities["Maharashtra"])
+    assert "Nagpur" in state_to_cities["Maharashtra"]
     assert "Delhi" in state_to_cities["Delhi"]
     assert "Gurugram" in state_to_cities["Haryana"]
     assert "Noida" in state_to_cities["Uttar Pradesh"]
 
-    assert city_to_cluster["Pune"] == "Pune"
+    assert city_to_cluster["Chennai"] == "Chennai"
     assert city_to_cluster["Nagpur"] == "Nagpur"
     assert city_to_cluster["Delhi"] == "Delhi-NCR"
     assert city_to_cluster["Noida"] == "Delhi-NCR"
