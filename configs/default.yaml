@@ -1,0 +1,93 @@
+project:
+  name: VAYU-PINN
+  seed: 42
+  seeds: [42, 101, 202, 303, 404]
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  outputs_dir: outputs
+  figures_dir: outputs/figures
+  reports_dir: outputs/reports
+  models_dir: outputs/models
+
+data:
+  source_name: "Vonter/india-cpcb-aqi (CPCB CAAQM Official Repository Mirror)"
+  base_url: "https://github.com/Vonter/india-cpcb-aqi/releases/download/{year}/cpcb-air-quality-{year}.parquet"
+  years: [2019, 2020, 2021, 2022, 2023, 2024]
+  timezone: "Asia/Kolkata"
+  # Target urban clusters (State -> Cities) for predicate-pushdown row-group filtering
+  region_clusters:
+    Pune:
+      state: "Maharashtra"
+      cities: ["Pune"]
+    Nagpur:
+      state: "Maharashtra"
+      cities: ["Nagpur"]
+    Delhi-NCR:
+      state_cities:
+        Delhi: ["Delhi"]
+        Haryana: ["Gurugram", "Faridabad"]
+        Uttar Pradesh: ["Noida", "Ghaziabad", "Greater Noida"]
+  # Hourly aggregation from 15-min raw readings
+  min_subhourly_obs: 1
+  # Physical plausibility bounds (CPCB CAAQM QA/QC)
+  bounds:
+    pm25: [0.5, 1200.0]
+    pm10: [1.0, 2000.0]
+    ws: [0.0, 35.0]
+    rh: [1.0, 100.0]
+    at: [-5.0, 55.0]
+    sr: [0.0, 1400.0]
+    no2: [0.0, 1000.0]
+    so2: [0.0, 1000.0]
+    co: [0.0, 50.0]
+    ozone: [0.0, 500.0]
+  # Minimum station-level PM2.5 + wind speed coverage to enter modeling panel
+  min_station_valid_rows: 1000
+  # Core features required for modeling
+  target_col: "pm25"
+  optional_target_col: "pm10"
+  meteo_features: ["ws", "rh", "at", "sr"]
+  copollutant_features: ["no2", "so2", "co", "ozone"]
+
+splits:
+  # (a) Strict temporal OOD split
+  temporal_train_end_year: 2022
+  temporal_val_year: 2023
+  temporal_test_year: 2024
+  # (b) Held-out station spatial split (deterministic stratified by cluster)
+  spatial_val_fraction: 0.15
+  spatial_test_fraction: 0.20
+
+physics:
+  # NCAP / CPCB NAAQS & GRAP-IV thresholds (ug/m^3)
+  naaqs_annual_pm25: 40.0
+  naaqs_24h_pm25: 60.0
+  who_annual_pm25: 5.0
+  grap_iv_severe_pm25: 250.0
+  # Monotonicity finite-difference / autograd evaluation grid
+  wind_col: "ws"
+  monotonicity_eps: 0.0
+
+model:
+  hidden_dims: [64, 64, 32]
+  dropout: 0.05
+  residual_scale_init: 1.2
+  epochs: 20
+  batch_size: 2048
+  lr: 0.0025
+  weight_decay: 0.0001
+  patience: 5
+  max_train_rows: 90000
+  lam_mono_values: [0.0, 5.0]
+  monotonicity_margin: 0.0
+
+onnx:
+  opset: 17
+  benchmark_runs: 100
+  warmup_runs: 15
+  batch_size: 256
+  enable_int8: true
+  max_int8_r2_drop: 0.01
+  max_int8_mae_increase: 1.0

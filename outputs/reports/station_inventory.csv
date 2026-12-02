@@ -1,0 +1,74 @@
+cluster,city,station_id,station_name,total_hours,valid_pm25_hours,valid_pm25_ws_hours,years_active,first_year,last_year,has_pre2024_and_2024,mean_pm25,p95_pm25,grap_iv_hours,eligible_for_modeling
+Delhi-NCR,Delhi,site_1422,"Dwarka-Sector 8, Delhi - DPCC ",52578,51672,51366,6,2019,2024,True,105.93,303.5,4599,True
+Delhi-NCR,Delhi,site_1428,"Okhla Phase-2, Delhi - DPCC",52578,51506,51332,6,2019,2024,True,100.3,301.0,4464,True
+Delhi-NCR,Delhi,site_1425,"Major Dhyan Chand National Stadium, Delhi - DPCC",52578,51341,51307,6,2019,2024,True,97.06,277.25,3499,True
+Delhi-NCR,Delhi,site_115,"NSIT Dwarka, Delhi - CPCB",52348,51247,51219,6,2019,2024,True,104.04,254.55,2735,True
+Delhi-NCR,Delhi,site_113,"Shadipur, Delhi - CPCB",52161,51057,51003,6,2019,2024,True,100.53,268.11,3236,True
+Delhi-NCR,Delhi,site_1562,"Sri Aurobindo Marg, Delhi - DPCC",52578,51510,50833,6,2019,2024,True,85.96,247.75,2492,True
+Delhi-NCR,Delhi,site_1560,"Bawana, Delhi - DPCC",52578,51157,50634,6,2019,2024,True,123.67,345.3,6452,True
+Delhi-NCR,Delhi,site_1429,"Nehru Nagar, Delhi - DPCC",52578,51277,50620,6,2019,2024,True,117.63,360.5,6512,True
+Delhi-NCR,Delhi,site_1424,"Jawaharlal Nehru Stadium, Delhi - DPCC",52578,50759,50587,6,2019,2024,True,93.77,279.5,3566,True
+Delhi-NCR,Delhi,site_1431,"Patparganj, Delhi - DPCC",52578,50884,50482,6,2019,2024,True,105.95,312.5,4908,True
+Delhi-NCR,Delhi,site_125,"Punjabi Bagh, Delhi - DPCC",52578,50497,50441,6,2019,2024,True,113.27,332.05,5342,True
+Delhi-NCR,Delhi,site_1430,"Rohini, Delhi - DPCC",52578,51431,50430,6,2019,2024,True,117.59,350.25,6421,True
+Delhi-NCR,Delhi,site_1561,"Mundka, Delhi - DPCC",52578,50637,50395,6,2019,2024,True,121.93,353.05,6688,True
+Delhi-NCR,Delhi,site_1421,"Dr. Karni Singh Shooting Range, Delhi - DPCC",52578,50480,50341,6,2019,2024,True,94.07,278.5,3514,True
+Delhi-NCR,Delhi,site_1432,"Sonia Vihar, Delhi - DPCC",52578,50672,50318,6,2019,2024,True,108.74,311.0,4764,True
+Delhi-NCR,Delhi,site_1563,"Pusa, Delhi - DPCC",52578,50010,49786,6,2019,2024,True,95.7,272.5,3307,True
+Delhi-NCR,Delhi,site_1423,"Jahangirpuri, Delhi - DPCC",52578,50581,49727,6,2019,2024,True,128.93,375.5,7190,True
+Delhi-NCR,Delhi,site_1435,"Vivek Vihar, Delhi - DPCC",52578,50174,49695,6,2019,2024,True,113.89,338.84,5697,True
+Delhi-NCR,Delhi,site_1434,"Wazirpur, Delhi - DPCC",52578,50473,49654,6,2019,2024,True,119.36,345.5,6010,True
+Delhi-NCR,Delhi,site_1426,"Narela, Delhi - DPCC",52578,49631,49417,6,2019,2024,True,107.56,307.5,4601,True
+Delhi-NCR,Delhi,site_1420,"Ashok Vihar, Delhi - DPCC",52578,49760,49151,6,2019,2024,True,107.52,322.0,4900,True
+Delhi-NCR,Delhi,site_114,"IHBAS, Dilshad Garden, Delhi - CPCB",52578,49671,49117,6,2019,2024,True,88.27,222.18,1744,True
+Delhi-NCR,Ghaziabad,site_5082,"Indirapuram, Ghaziabad - UPPCB",52578,49096,49064,6,2019,2024,True,86.81,265.25,2824,True
+Delhi-NCR,Ghaziabad,site_5081,"Sanjay Nagar, Ghaziabad - UPPCB",52578,48980,48954,6,2019,2024,True,90.89,259.5,2697,True
+Delhi-NCR,Delhi,site_124,"R K Puram, Delhi - DPCC",52578,48841,48810,6,2019,2024,True,107.63,307.75,4397,True
+Delhi-NCR,Delhi,site_122,"Mandir Marg, Delhi - DPCC",52578,49370,48800,6,2019,2024,True,95.53,269.89,3128,True
+Delhi-NCR,Delhi,site_1427,"Najafgarh, Delhi - DPCC",52578,49113,48104,6,2019,2024,True,85.35,235.25,2013,True
+Delhi-NCR,Delhi,site_301,"Anand Vihar, Delhi - DPCC",52578,47871,47471,6,2019,2024,True,128.13,361.0,6296,True
+Delhi-NCR,Ghaziabad,site_144,"Vasundhara, Ghaziabad - UPPCB",52578,48908,47408,6,2019,2024,True,99.65,294.33,3690,True
+Delhi-NCR,Greater Noida,site_5121,"Knowledge Park - V, Greater Noida - UPPCB",52578,47202,47122,6,2019,2024,True,88.95,263.5,2728,True
+Delhi-NCR,Ghaziabad,site_5083,"Loni, Ghaziabad - UPPCB",52578,46514,46374,6,2019,2024,True,115.92,342.25,5001,True
+Delhi-NCR,Noida,site_5123,"Sector-1, Noida - UPPCB",52578,46418,46361,6,2019,2024,True,88.36,259.25,2560,True
+Delhi-NCR,Greater Noida,site_1541,"Knowledge Park - III, Greater Noida - UPPCB",52578,47758,45986,6,2019,2024,True,91.91,268.0,2920,True
+Delhi-NCR,Gurugram,site_146,"Vikas Sadan, Gurugram - HSPCB",52578,45960,45902,6,2019,2024,True,89.32,216.87,1537,True
+Delhi-NCR,Noida,site_5122,"Sector-116, Noida - UPPCB",52578,45316,44540,6,2019,2024,True,91.87,271.25,2825,True
+Delhi-NCR,Delhi,site_118,"DTU, Delhi - CPCB",52578,48310,43286,6,2019,2024,True,98.95,288.98,3431,True
+Delhi-NCR,Delhi,site_119,"Sirifort, Delhi - CPCB",52578,47426,43030,6,2019,2024,True,99.06,274.5,3310,True
+Delhi-NCR,Faridabad,site_263,"Sector- 16A, Faridabad - HSPCB",52578,42037,41957,6,2019,2024,True,98.52,290.67,3216,True
+Delhi-NCR,Noida,site_153,"Sector - 125, Noida - UPPCB",52578,44663,41845,6,2019,2024,True,87.65,251.73,2271,True
+Delhi-NCR,Gurugram,site_5345,"Sector-51, Gurugram - HSPCB",52578,39968,39929,6,2019,2024,True,106.63,267.49,2395,True
+Delhi-NCR,Gurugram,site_5344,"Teri Gram, Gurugram - HSPCB",52578,39519,38691,6,2019,2024,True,85.93,203.28,938,True
+Delhi-NCR,Faridabad,site_5340,"New Industrial Town, Faridabad - HSPCB",52578,34602,34430,6,2019,2024,True,88.61,244.47,1626,True
+Delhi-NCR,Faridabad,site_5341,"Sector 30, Faridabad - HSPCB",52578,33895,33447,6,2019,2024,True,80.64,199.69,861,True
+Delhi-NCR,Faridabad,site_5342,"Sector 11, Faridabad - HSPCB",52578,32691,32464,6,2019,2024,True,100.82,259.82,1813,True
+Delhi-NCR,Delhi,site_5393,"Chandni Chowk, Delhi - IITM",52578,19169,16455,6,2019,2024,True,89.2,202.24,413,True
+Delhi-NCR,Delhi,site_5395,"Lodhi Road, Delhi - IITM",52578,18650,15158,6,2019,2024,True,92.64,243.94,876,True
+Delhi-NCR,Delhi,site_103,"CRRI Mathura Road, Delhi - IMD",52578,49292,0,6,2019,2024,True,95.82,265.4,2925,False
+Delhi-NCR,Delhi,site_104,"Burari Crossing, Delhi - IMD",52578,30208,0,6,2019,2024,True,110.81,297.72,2582,False
+Delhi-NCR,Delhi,site_105,"North Campus, DU, Delhi - IMD",52578,48317,0,6,2019,2024,True,99.48,280.46,3371,False
+Delhi-NCR,Delhi,site_106,"IGI Airport (T3), Delhi - IMD",52578,47738,0,6,2019,2024,True,88.97,251.87,2437,False
+Delhi-NCR,Delhi,site_107,"Pusa, Delhi - IMD",52578,46285,0,6,2019,2024,True,87.61,237.92,2009,False
+Delhi-NCR,Delhi,site_108,"Aya Nagar, Delhi - IMD",52578,49005,0,6,2019,2024,True,79.54,218.79,1647,False
+Delhi-NCR,Delhi,site_109,"Lodhi Road, Delhi - IMD",52578,50244,0,6,2019,2024,True,78.32,212.22,1461,False
+Delhi-NCR,Delhi,site_117,"ITO, Delhi - CPCB",51480,48649,0,6,2019,2024,True,108.63,298.5,3956,False
+Delhi-NCR,Delhi,site_5024,"Alipur, Delhi - DPCC",52578,50335,0,6,2019,2024,True,102.63,293.0,4217,False
+Delhi-NCR,Gurugram,site_5025,"NISE Gwal Pahari, Gurugram - IMD",52578,41144,0,6,2019,2024,True,86.69,231.79,1620,False
+Delhi-NCR,Noida,site_111,"Sector - 62, Noida - IMD",52578,47529,0,6,2019,2024,True,97.21,278.5,3207,False
+Nagpur,Nagpur,site_303,"Opp GPO Civil Lines, Nagpur - MPCB",50203,45924,45542,6,2019,2024,True,42.38,102.31,22,True
+Nagpur,Nagpur,site_5792,"Ambazari, Nagpur - MPCB",17534,13495,13450,2,2023,2024,True,46.63,101.54,9,True
+Nagpur,Nagpur,site_5796,"Mahal, Nagpur - MPCB",17534,13294,13272,2,2023,2024,True,47.29,107.29,37,True
+Nagpur,Nagpur,site_5793,"Ram Nagar, Nagpur - MPCB",17534,11411,11356,2,2023,2024,True,45.65,102.01,10,True
+Pune,Pune,site_292,"Karve Road, Pune - MPCB",52578,37104,36989,6,2019,2024,True,42.75,95.13,360,True
+Pune,Pune,site_5767,"Savitribai Phule Pune University, Pune - MPCB",17534,12805,12805,2,2023,2024,True,39.92,94.12,18,True
+Pune,Pune,site_5766,"Katraj Dairy, Pune - MPCB",17534,11699,11664,2,2023,2024,True,35.35,83.59,9,True
+Pune,Pune,site_5996,"Panchawati_Pashan, Pune - IITM",8779,2966,2349,1,2024,2024,False,18.68,40.92,0,True
+Pune,Pune,site_5988,"Bhumkar Nagar, Pune - IITM",8779,4739,166,1,2024,2024,False,38.83,113.56,1,False
+Pune,Pune,site_5404,"Mhada Colony, Pune - IITM",32215,25986,0,5,2020,2024,True,48.68,96.39,27,False
+Pune,Pune,site_5405,"Alandi, Pune - IITM",18540,17054,0,5,2020,2024,True,54.14,123.93,54,False
+Pune,Pune,site_5406,"Bhosari, Pune - IITM",16607,16439,0,5,2020,2024,True,46.32,108.56,31,False
+Pune,Pune,site_5407,"Hadapsar, Pune - IITM",14172,9797,0,3,2021,2024,True,47.47,91.69,49,False
+Pune,Pune,site_5408,"Transport Nagar-Nigdi, Pune - IITM",21314,20568,0,5,2020,2024,True,41.82,91.47,62,False
+Pune,Pune,site_5409,"Revenue Colony-Shivajinagar, Pune - IITM",28668,27644,0,5,2020,2024,True,55.93,120.96,71,False
+Pune,Pune,site_5410,"MIT-Kothrud, Pune - IITM",15881,10102,0,4,2021,2024,True,43.82,90.65,59,False

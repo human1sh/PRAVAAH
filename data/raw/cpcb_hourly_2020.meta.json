@@ -1,0 +1,29 @@
+{
+  "year": 2020,
+  "source_url": "https://github.com/Vonter/india-cpcb-aqi/releases/download/2020/cpcb-air-quality-2020.parquet",
+  "remote_file_mb": 335.08,
+  "downloaded_mb": 99.81,
+  "savings_pct": 70.21,
+  "http_requests": 290,
+  "row_groups_matched": 18,
+  "row_groups_total": 48,
+  "raw_rows_scanned": 4762080,
+  "raw_rows_matched": 2081412,
+  "hourly_rows": 521191,
+  "unique_stations": 64,
+  "glitch_counts_masked": {
+    "pm25": 492,
+    "pm10": 275,
+    "ws": 274,
+    "rh": 7480,
+    "at": 5,
+    "sr": 0,
+    "no2": 0,
+    "so2": 0,
+    "co": 0,
+    "ozone": 0
+  },
+  "elapsed_sec": 115.31,
+  "from_cache": false,
+  "ingested_at_utc": "2026-11-29T10:25:01.356895+00:00"
+}

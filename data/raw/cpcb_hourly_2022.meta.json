@@ -1,0 +1,29 @@
+{
+  "year": 2022,
+  "source_url": "https://github.com/Vonter/india-cpcb-aqi/releases/download/2022/cpcb-air-quality-2022.parquet",
+  "remote_file_mb": 491.99,
+  "downloaded_mb": 133.33,
+  "savings_pct": 72.9,
+  "http_requests": 306,
+  "row_groups_matched": 19,
+  "row_groups_total": 53,
+  "raw_rows_scanned": 5039655,
+  "raw_rows_matched": 2176866,
+  "hourly_rows": 545308,
+  "unique_stations": 66,
+  "glitch_counts_masked": {
+    "pm25": 685,
+    "pm10": 277,
+    "ws": 7,
+    "rh": 37,
+    "at": 24,
+    "sr": 17,
+    "no2": 0,
+    "so2": 0,
+    "co": 0,
+    "ozone": 0
+  },
+  "elapsed_sec": 180.67,
+  "from_cache": false,
+  "ingested_at_utc": "2026-11-29T10:29:45.506487+00:00"
+}
