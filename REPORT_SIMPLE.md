@@ -1,38 +1,31 @@
-# VAYU-PINN — 2024 Urban Air Quality & NCAP Compliance Brief
+# PRAVAAH (PRAVAAH) — Urban Air Quality & NCAP Compliance Brief (2019–2025)
 
 **Audience:** Municipal air-quality planners, NCAP/SPCB analysts, and general readers  
-**Data:** Official CPCB CAAQM ground-station measurements (2019–2024, 3.35M hourly records across 73 stations in Delhi-NCR, Nagpur, and Pune)
+**Data:** Official CPCB CAAQM ground-station measurements (2019–2025, `4,175,792` hourly records across `71` stations in **Chennai**, **Nagpur**, and **Delhi-NCR**)
 
 ---
 
 ## 1. Why Weather Normalization Matters for NCAP
 
-A city's annual average PM2.5 can drop in a given year either because **local emissions actually fell** or simply because **winds were stronger and dispersed pollution faster**. Standard averages mix both effects together.
+A city's annual average $\text{PM}_{2.5}$ can drop in a given year either because **local emissions actually fell** or simply because **winds and ventilation were more favorable** than average. Standard annual averages mix both effects together.
 
-`VAYU-PINN` combines a simple atmospheric dispersion equation (higher wind speed dilutes surface pollution) with a neural network trained on 2019–2023 CPCB data. By asking the model *"what would 2024 PM2.5 have been under typical 2019–2023 weather?"*, we separate **weather luck** from **underlying emission trends**.
+`PRAVAAH` (`PRAVAAH`) combines an explicit atmospheric box-dispersion equation (higher wind speed dilutes surface pollution) with a bounded neural network trained on `2019–2023` CPCB data and validated against unseen `2025` hours. By asking the physics-constrained model *"what would 2025 $\text{PM}_{2.5}$ have been under typical 2019–2024 regional weather?"*, we cleanly separate **weather luck** from **underlying emission trends**.
 
-![2024 NCAP Compliance and Weather vs Emissions](outputs/figures/04_ncap_2024_meteo_normalized_audit.png)
+![2025 NCAP Compliance and Weather vs Emissions](outputs/figures/04_ncap_2024_meteo_normalized_audit.png)
 
 ---
 
-## 2. 2024 City-by-City Audit (vs. CPCB NAAQS Annual Limit: 40 µg/m³)
+## 2. 2025 City-by-City Audit (vs. CPCB NAAQS Annual Limit: `40 µg/m³`)
 
-| Urban Cluster | 2019–2023 Mean (µg/m³) | 2024 Observed (µg/m³) | 2024 Weather Effect (µg/m³) | 2024 Meteo-Normalized (µg/m³) | Underlying Emission Trend | 2024 GRAP-IV Hours (>250 µg/m³) |
+| Urban Cluster | `2019–2024` Baseline (`µg/m³`) | `2025` Observed (`µg/m³`) | `2025` Weather Effect (`µg/m³`) | `2025` Meteo-Normalized (`µg/m³`) | Underlying Emission Trend | `2025` GRAP-IV Hours (`>250 µg/m³`) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Delhi-NCR** | 102.26 | **99.56** (Non-compliant) | −2.70 (favorable) | **102.25** | −0.01 (flat) | 24,915 (6.9% of hours) |
-| **Nagpur** | 42.21 | **47.83** (Non-compliant) | −1.24 (favorable) | **49.06** | +6.85 (rising*) | 36 (0.11%) |
-| **Pune** | 41.55 | **37.56** (Compliant) | −2.32 (favorable) | **39.88** | −1.67 (slight drop) | 96 (0.39%) |
+| **Delhi-NCR** | `101.80` | **`96.47`** (Non-compliant) | `-4.15` (favorable) | **`100.62`** | `-1.18` (largely stalled) | `24,642` (`52.69%` >24h limit) |
+| **Nagpur** | `44.39` | **`45.38`** (Non-compliant) | `-1.45` (favorable) | **`46.83`** | `+2.44` (`1 → 4` station expansion*) | `20` (`25.99%` >24h limit) |
+| **Chennai** | `30.22` | **`30.88`** (Compliant) | `+2.44` (unfavorable) | **`28.45`** | **`-1.78`** (genuine drop) | `87` (`10.30%` >24h limit) |
 
-*\*Note: Nagpur expanded from 1 CPCB station (2019–2022) to 4 stations (2023–2024), so part of its apparent rise reflects broader urban coverage rather than pure emission growth.*
+*\*Note: Nagpur expanded from 1 CPCB station (2019–2022) to 4 stations (2023–2025), so part of its apparent multi-year rise reflects broader urban coverage rather than pure source growth.*
 
 ### Key Takeaways for Municipal Planners
-1. **Delhi-NCR remains structurally stalled:** Raw 2024 PM2.5 dipped by `2.7 µg/m³` compared to 2019–2023, but essentially **100% of that dip was favorable meteorology** (`-2.70 µg/m³`). Underlying emissions stayed flat at `~2.5×` the national annual limit, with **24,915 station-hours** breaching the GRAP-IV severe threshold (`>250 µg/m³`).
-2. **Pune's 2024 compliance is fragile:** Pune fell below the `40 µg/m³` NAAQS annual target (`37.56 µg/m³`), but **more than half** of the `−3.99 µg/m³` improvement came from stronger 2024 winds (`−2.32 µg/m³`). Under normal weather, Pune sits right on the threshold (`39.88 µg/m³`), meaning a calmer winter could push it back into non-compliance.
-3. **Nagpur needs sustained monitoring & source control:** Even with slightly better 2024 ventilation (`−1.24 µg/m³`), Nagpur averaged `47.83 µg/m³` (`30.5%` of hours above the 24-hour `60 µg/m³` standard).
-4. **Sensor gaps remain a blind spot:** In Pune, `73.9%` of raw hourly records lack wind-speed sensors (IITM stations omit anemometers), and IMD stations in Delhi similarly lack co-located wind channels. Co-locating basic meteorological sensors at all CAAQM sites would make NCAP attribution much sharper.
-
----
-
-## 3. Historical Context (2019–2024)
-
-![Historical PM2.5 Trends and Wind Dilution](outputs/figures/01_data_audit_and_wind_dilution.png)
+1. **Delhi-NCR's `2025` dip was mostly weather luck:** Observed $\text{PM}_{2.5}$ fell by `5.33 µg/m³` relative to `2019–2024` (`101.80 → 96.47 µg/m³`), but **`4.15 µg/m³` (~78%) of that reduction came from favorable 2025 ventilation**, leaving weather-normalized concentrations structurally high at **`100.62 µg/m³`** (`2.52×` NAAQS) with **24,642 station-hours** breaching the `250 µg/m³` GRAP-IV threshold.
+2. **Chennai outperformed its raw numbers:** Although Chennai's raw 2025 mean ticked slightly up (`30.22 → 30.88 µg/m³`), unfavorable meteorology added `+2.44 µg/m³` of pressure; stripping weather out reveals a genuine **`-1.78 µg/m³` emission improvement** (`28.45 µg/m³`, cleanly compliant under `40 µg/m³`).
+3. **Nagpur sits near the compliance cliff:** At **`45.38 µg/m³` observed** (`46.83 µg/m³` weather-normalized), Nagpur misses the `40 µg/m³` national annual limit and experiences `26%` of hours above the `60 µg/m³` 24-hour benchmark despite only `20` extreme GRAP-IV hours.

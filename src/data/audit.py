@@ -19,7 +19,7 @@ def _dist_summary(series: pd.Series) -> dict[str, float | int | None]:
         return {"count": 0, "mean": None, "std": None, "p50": None, "p90": None, "p95": None, "p99": None, "max": None}
     q = np.quantile(clean.to_numpy(dtype=np.float64), [0.50, 0.90, 0.95, 0.99])
     return {
-        "count": int(len(clean)),
+        "count": len(clean),
         "mean": round(float(clean.mean()), 3),
         "std": round(float(clean.std()), 3),
         "p50": round(float(q[0]), 3),
@@ -69,8 +69,8 @@ def audit_dataframe(df: pd.DataFrame, cfg: dict[str, Any]) -> tuple[dict[str, An
         yearly_cluster[key] = {
             "cluster": str(cluster),
             "year": int(yr),
-            "total_hours": int(len(grp)),
-            "valid_pm25_hours": int(len(pm)),
+            "total_hours": len(grp),
+            "valid_pm25_hours": len(pm),
             "valid_pm25_ws_hours": int((grp[target_col].notna() & grp["ws"].notna()).sum()),
             "active_stations": int(grp["station_id"].nunique()),
             "pm25_mean": round(float(pm.mean()), 2) if not pm.empty else None,
@@ -93,14 +93,14 @@ def audit_dataframe(df: pd.DataFrame, cfg: dict[str, Any]) -> tuple[dict[str, An
             calm = valid.loc[valid["ws"] < 1.0, target_col]
             breezy = valid.loc[valid["ws"] > 3.0, target_col]
             wind_dilution_audit[str(cluster)] = {
-                "n_pairs": int(len(valid)),
+                "n_pairs": len(valid),
                 "spearman_rho": round(float(rho), 4),
                 "p_value": float(pval),
                 "calm_ws_lt1_median_pm25": round(float(calm.median()), 2) if not calm.empty else None,
                 "breezy_ws_gt3_median_pm25": round(float(breezy.median()), 2) if not breezy.empty else None,
             }
         else:
-            wind_dilution_audit[str(cluster)] = {"n_pairs": int(len(valid)), "spearman_rho": None, "p_value": None}
+            wind_dilution_audit[str(cluster)] = {"n_pairs": len(valid), "spearman_rho": None, "p_value": None}
 
     # Station-level inventory
     station_rows: list[dict[str, Any]] = []
@@ -119,9 +119,9 @@ def audit_dataframe(df: pd.DataFrame, cfg: dict[str, Any]) -> tuple[dict[str, An
                 "city": str(city),
                 "station_id": str(sid),
                 "station_name": str(sname),
-                "total_hours": int(len(grp)),
-                "valid_pm25_hours": int(len(pm)),
-                "valid_pm25_ws_hours": int(len(pm_ws)),
+                "total_hours": len(grp),
+                "valid_pm25_hours": len(pm),
+                "valid_pm25_ws_hours": len(pm_ws),
                 "years_active": len(years_present),
                 "first_year": years_present[0],
                 "last_year": years_present[-1],
@@ -138,7 +138,7 @@ def audit_dataframe(df: pd.DataFrame, cfg: dict[str, Any]) -> tuple[dict[str, An
 
     report: dict[str, Any] = {
         "dataset_overview": {
-            "total_hourly_rows": int(len(df)),
+            "total_hourly_rows": len(df),
             "unique_stations": int(df["station_id"].nunique()),
             "eligible_stations": int(station_df["eligible_for_modeling"].sum()) if not station_df.empty else 0,
             "date_min_ist": str(df["timestamp_ist"].min()),
@@ -171,7 +171,7 @@ def run_dataset_audit(cfg: dict[str, Any], dataset_path: Path | None = None) -> 
     reports_dir = resolve_path(cfg, cfg["paths"]["reports_dir"])
     reports_dir.mkdir(parents=True, exist_ok=True)
 
-    path = dataset_path if dataset_path is not None else processed_dir / "vayu_hourly_2019_2025.parquet"
+    path = dataset_path if dataset_path is not None else processed_dir / "pravaah_hourly_2019_2025.parquet"
     if not path.exists():
         raise FileNotFoundError(
             f"Unified dataset not found at {path}. Run `python main.py ingest` first."

@@ -9,7 +9,7 @@
     2024,
     2025
   ],
-  "unified_parquet": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/Others/Old-Linkedin/5_VAYU-PINN/data/processed/vayu_hourly_2019_2025.parquet",
+  "unified_parquet": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/Others/Old-Linkedin/5_PRAVAAH/data/processed/pravaah_hourly_2019_2025.parquet",
   "total_hourly_rows": 4175792,
   "unique_stations": 71,
   "rows_by_cluster": {

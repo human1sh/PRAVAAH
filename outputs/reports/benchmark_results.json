@@ -125,7 +125,7 @@
           "std": 2.2965
         }
       },
-      "VayuPINN_lam0": {
+      "PravaahPINN_lam0": {
         "r2": {
           "mean": 0.6064,
           "std": 0.0046
@@ -155,7 +155,7 @@
           "std": 2.736
         }
       },
-      "VayuPINN_mono": {
+      "PravaahPINN_mono": {
         "r2": {
           "mean": 0.611,
           "std": 0.0041
@@ -383,7 +383,7 @@
           "seed": 404
         }
       ],
-      "VayuPINN_lam0": [
+      "PravaahPINN_lam0": [
         {
           "r2": 0.6098,
           "mae": 31.748,
@@ -440,7 +440,7 @@
           "seed": 404
         }
       ],
-      "VayuPINN_mono": [
+      "PravaahPINN_mono": [
         {
           "r2": 0.6071,
           "mae": 31.89,
@@ -753,7 +753,7 @@
           "std": 2.812
         }
       },
-      "VayuPINN_lam0": {
+      "PravaahPINN_lam0": {
         "r2": {
           "mean": 0.5807,
           "std": 0.0088
@@ -783,7 +783,7 @@
           "std": 1.881
         }
       },
-      "VayuPINN_mono": {
+      "PravaahPINN_mono": {
         "r2": {
           "mean": 0.587,
           "std": 0.0064
@@ -1011,7 +1011,7 @@
           "seed": 404
         }
       ],
-      "VayuPINN_lam0": [
+      "PravaahPINN_lam0": [
         {
           "r2": 0.5829,
           "mae": 34.429,
@@ -1068,7 +1068,7 @@
           "seed": 404
         }
       ],
-      "VayuPINN_mono": [
+      "PravaahPINN_mono": [
         {
           "r2": 0.584,
           "mae": 34.375,

@@ -1,15 +1,15 @@
-"""Unconstrained MLP and HistGradientBoostingRegressor baselines for VAYU-PINN."""
+"""Unconstrained MLP and HistGradientBoostingRegressor baselines for PRAVAAH."""
 
 from __future__ import annotations
 
 import numpy as np
 import torch
-import torch.nn as nn
 from sklearn.ensemble import HistGradientBoostingRegressor
+from torch import nn
 
 
 class UnconstrainedMLP(nn.Module):
-    """Standard data-driven MLP with identical hidden capacity to VayuPINN's residual branch."""
+    """Standard data-driven MLP with identical hidden capacity to PravaahPINN's residual branch."""
 
     def __init__(
         self,

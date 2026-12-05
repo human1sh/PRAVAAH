@@ -1,4 +1,4 @@
-"""Feature engineering and leak-free train-only imputation/scaling for VAYU-PINN."""
+"""Feature engineering and leak-free train-only imputation/scaling for PRAVAAH."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ class LeakFreePreprocessor:
     std_: np.ndarray
 
     @classmethod
-    def fit(cls, train_df: pd.DataFrame) -> "LeakFreePreprocessor":
+    def fit(cls, train_df: pd.DataFrame) -> LeakFreePreprocessor:
         impute_cols = [c for c in [*METEO_COLS, *COPOLL_COLS] if c != "ws"]
         global_medians = {
             c: float(np.nanmedian(train_df[c].to_numpy(dtype=np.float64)))

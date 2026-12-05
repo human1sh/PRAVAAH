@@ -7,12 +7,12 @@ import pandas as pd
 import torch
 
 from src.config import load_config
-from src.data.features import FEATURE_NAMES, LeakFreePreprocessor, WS_IDX, add_engineered_features
+from src.data.features import FEATURE_NAMES, WS_IDX, LeakFreePreprocessor, add_engineered_features
 from src.data.splits import build_spatial_split, build_temporal_split
 from src.eval.metrics import compute_monotonicity_violation_rate, evaluate_predictions
 from src.models.physics_box import AtmosphericBoxModel
 from src.models.pinn import (
-    VayuPINN,
+    PravaahPINN,
     build_optimizer_param_groups,
     compute_wind_monotonicity_penalty,
     predict_torch_batched,
@@ -40,11 +40,11 @@ def test_atmospheric_box_model_strict_nonneg_and_monotonic() -> None:
     assert viol == 0.0, f"Box model violated wind monotonicity: {viol}%"
 
 
-def test_vayu_pinn_nonneg_and_autograd_penalty_finite() -> None:
+def test_pravaah_nonneg_and_autograd_penalty_finite() -> None:
     x = _dummy_features(128, seed=11)
     mean = torch.from_numpy(x.mean(axis=0))
     std = torch.from_numpy(np.maximum(x.std(axis=0), 1e-3))
-    model = VayuPINN(mean, std, hidden_dims=[32, 16], dropout=0.0, residual_bound=0.35)
+    model = PravaahPINN(mean, std, hidden_dims=[32, 16], dropout=0.0, residual_bound=0.35)
 
     x_t = torch.from_numpy(x)
     y_hat, mono_pen = compute_wind_monotonicity_penalty(model, x_t)
@@ -110,7 +110,7 @@ def test_dual_optimizer_param_groups_separates_physics_and_mlp() -> None:
     x = _dummy_features(64, seed=3)
     mean = torch.from_numpy(x.mean(axis=0))
     std = torch.from_numpy(np.maximum(x.std(axis=0), 1e-3))
-    model = VayuPINN(mean, std, hidden_dims=[32, 16], dropout=0.0)
+    model = PravaahPINN(mean, std, hidden_dims=[32, 16], dropout=0.0)
     groups = build_optimizer_param_groups(model, lr_nn=1e-3, lr_phys=5e-3, weight_decay=1e-4)
     assert len(groups) == 2
     assert groups[0]["lr"] == 5e-3 and groups[0]["weight_decay"] == 0.0

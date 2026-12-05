@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import json
 import time
-from pathlib import Path
 from typing import Any
 
 import numpy as np
 import torch
 
 from src.config import resolve_path
-from src.data.features import FEATURE_NAMES, LeakFreePreprocessor, WS_IDX
+from src.data.features import FEATURE_NAMES, WS_IDX, LeakFreePreprocessor
 from src.data.splits import (
     DataSplit,
     build_spatial_split,
@@ -26,7 +25,7 @@ from src.eval.metrics import (
 )
 from src.models.baselines import UnconstrainedMLP, fit_hist_gbr
 from src.models.physics_box import AtmosphericBoxModel
-from src.models.pinn import VayuPINN, predict_torch_batched, train_torch_model
+from src.models.pinn import PravaahPINN, predict_torch_batched, train_torch_model
 
 METRIC_KEYS = [
     "r2",
@@ -112,12 +111,12 @@ def run_split_benchmark(
         "PhysicsBox",
         "HistGBR",
         "UnconstrainedMLP",
-        "VayuPINN_lam0",
-        "VayuPINN_mono",
+        "PravaahPINN_lam0",
+        "PravaahPINN_mono",
     ]
     per_model_runs: dict[str, list[dict[str, Any]]] = {m: [] for m in model_names}
 
-    best_pinn_model: VayuPINN | None = None
+    best_pinn_model: PravaahPINN | None = None
     best_pinn_r2 = -1e9
     seed0_predict_fns: dict[str, Any] = {}
     best_pinn_cluster_metrics: dict[str, Any] = {}
@@ -166,7 +165,7 @@ def run_split_benchmark(
         per_model_runs["UnconstrainedMLP"].append(mlp_m)
 
         # 4. Hybrid Physics-Constrained NN (lam_mono = 0)
-        pinn0 = VayuPINN(feat_mean_t, feat_std_t, hidden_dims=hidden_dims, dropout=dropout)
+        pinn0 = PravaahPINN(feat_mean_t, feat_std_t, hidden_dims=hidden_dims, dropout=dropout)
         train_torch_model(
             pinn0, x_tr, y_tr, x_val, y_val,
             epochs=epochs, batch_size=batch_size, lr=lr, patience=patience, lam_mono=0.0, seed=seed,
@@ -176,10 +175,10 @@ def run_split_benchmark(
         pinn0_m = evaluate_predictions(y_test, pinn0_pred, grap_iv_threshold=grap_iv)
         pinn0_m["mono_violation_pct"] = compute_monotonicity_violation_rate(pinn0_fn, x_test, seed=seed)
         pinn0_m["seed"] = seed
-        per_model_runs["VayuPINN_lam0"].append(pinn0_m)
+        per_model_runs["PravaahPINN_lam0"].append(pinn0_m)
 
-        # 5. Full VAYU-PINN (lam_mono > 0)
-        pinn = VayuPINN(feat_mean_t, feat_std_t, hidden_dims=hidden_dims, dropout=dropout)
+        # 5. Full PRAVAAH (lam_mono > 0)
+        pinn = PravaahPINN(feat_mean_t, feat_std_t, hidden_dims=hidden_dims, dropout=dropout)
         train_torch_model(
             pinn, x_tr, y_tr, x_val, y_val,
             epochs=epochs, batch_size=batch_size, lr=lr, patience=patience, lam_mono=lam_mono_pos, seed=seed,
@@ -191,7 +190,7 @@ def run_split_benchmark(
         pinn_m["seed"] = seed
         pinn_m["physics_params"] = pinn.backbone.physical_params_dict()
         learned_physics_params.append(pinn_m["physics_params"])
-        per_model_runs["VayuPINN_mono"].append(pinn_m)
+        per_model_runs["PravaahPINN_mono"].append(pinn_m)
 
         if pinn_m["r2"] > best_pinn_r2:
             best_pinn_r2 = pinn_m["r2"]
@@ -205,8 +204,8 @@ def run_split_benchmark(
                 "PhysicsBox": box_fn,
                 "HistGBR": gbr_fn,
                 "UnconstrainedMLP": mlp_fn,
-                "VayuPINN_lam0": pinn0_fn,
-                "VayuPINN_mono": pinn_fn,
+                "PravaahPINN_lam0": pinn0_fn,
+                "PravaahPINN_mono": pinn_fn,
             }
 
         print(
@@ -223,7 +222,7 @@ def run_split_benchmark(
     if save_best_artifacts and best_pinn_model is not None:
         models_dir = resolve_path(cfg, cfg["paths"]["models_dir"])
         models_dir.mkdir(parents=True, exist_ok=True)
-        ckpt_path = models_dir / "vayu_pinn_temporal_best.pt"
+        ckpt_path = models_dir / "pravaah_temporal_best.pt"
         torch.save(
             {
                 "state_dict": best_pinn_model.state_dict(),
@@ -258,7 +257,7 @@ def run_full_benchmark(cfg: dict[str, Any]) -> dict[str, Any]:
     reports_dir = resolve_path(cfg, cfg["paths"]["reports_dir"])
     reports_dir.mkdir(parents=True, exist_ok=True)
 
-    parquet_path = processed_dir / "vayu_hourly_2019_2025.parquet"
+    parquet_path = processed_dir / "pravaah_hourly_2019_2025.parquet"
     panel = load_modeling_panel(str(parquet_path), cfg)
     seeds = [int(s) for s in cfg["project"]["seeds"]]
 

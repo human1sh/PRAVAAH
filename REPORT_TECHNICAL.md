@@ -1,100 +1,98 @@
-# VAYU-PINN — Technical SciML Report
+# PRAVAAH (`PRAVAAH`) — Technical SciML Report (`2019–2025`)
 
-**Scope:** Concise technical summary of the architecture, leak-free 5-seed benchmarks, physics-constraint ablations, ONNX Runtime deployment, and honest limitations.
+**Scope:** Architecture, leak-free 5-seed temporal (`2025` test) and spatial (`12` held-out stations) benchmarks, physics-constraint ablations, high-wind OOD extrapolation, ONNX Runtime CPU deployment, and `2019–2025` North/Central/South meteorology-normalized NCAP audit.
 
 ---
 
 ## 1. Motivation & IIT Indore Research Alignment
 
-In my research work at **IIT Indore** on astrophysical inverse modeling (multi-wavelength SED fitting), raw multi-band observations are noisy and partially confounded, so explicit algebraic physical priors are required to prevent unphysical parameter estimates. `VAYU-PINN` transfers that same principle to urban air quality as a first SciML project: pairing a lightweight atmospheric dispersion prior with a bounded neural residual and an autograd monotonicity constraint on real **2019–2024 CPCB CAAQM** ground-station data.
+In astrophysical inverse modeling at **IIT Indore** (multi-wavelength SED fitting across UltraVISTA and KiDS+VIKING catalogs), raw multi-band observations are noisy, partially missing, and confounded across parameters, making explicit algebraic physical priors essential to prevent unphysical solutions. `PRAVAAH` (*Physics-Regularized Atmospheric & Aerosol Hybrid*, codebase `PRAVAAH`) applies that exact SciML principle to real **2019–2025 Indian CPCB CAAQM** telemetry across **Delhi-NCR** (North · landlocked IGP), **Nagpur** (Central · plateau), and **Chennai** (South · coastal).
 
 ---
 
 ## 2. Dataset & Leak-Free Experimental Protocol
 
-- **Source:** Official CPCB CAAQM 15-minute mirror (`Vonter/india-cpcb-aqi` GitHub Releases, 2019–2024), ingested via HTTP Range Parquet row-group pushdown (**737.2 MB** downloaded vs. **2,981.5 MB** full archives).
-- **Aggregation & QA/QC:** Converted UTC -> IST (`Asia/Kolkata`), masked sensor glitches via physical bounds (`PM2.5 ∈ [0.5, 1200]`, `WS ∈ [0, 35]`, `RH ∈ [1, 100]`), aggregated to hourly means (`3,350,607` rows across 73 stations).
-- **Modeling Panel:** 54 stations with `≥ 1,000` valid `(PM2.5, WS)` hours (**2,250,870** rows: 46 Delhi-NCR, 4 Nagpur, 4 Pune). Missing secondary channels (`rh, at, sr, no2, so2, co, ozone`) are imputed using **training-split-only** cluster medians, and standard scalers are fit strictly on `train`.
+- **Source:** Official CPCB CAAQM 15-minute mirror (`Vonter/india-cpcb-aqi` GitHub Releases, `2019–2025`), ingested via HTTP Range Parquet row-group predicate pushdown (**`926.07 MB`** downloaded vs. **`3,743.12 MB`** full archives).
+- **Aggregation & QA/QC:** Converted UTC $\to$ IST (`Asia/Kolkata`), masked sensor glitches via physical bounds ($\text{PM}_{2.5} \in [0.5, 1200]\,\mu\text{g/m}^3$, $v_{\text{wind}} \in [0, 35]\,\text{m/s}$, $\text{RH} \in [1, 100]\%$), and aggregated to hourly means (**`4,175,792` rows** across **`71` stations**; Delhi-NCR `3,494,614`, Chennai `543,515`, Nagpur `137,663`).
+- **Modeling Panel:** **`59` stations** with $\ge 1{,}000$ valid $(\text{PM}_{2.5}, v_{\text{wind}})$ hours (**`2,921,245`** valid modeling rows). Secondary channels (`rh, at, sr, no2, so2, co, ozone`) are imputed with **training-split-only** cluster medians, and standardizers are fit strictly on `train`.
 - **Two Leak-Free Splits (5 seeds: `42, 101, 202, 303, 404`):**
-  1. **Temporal OOD:** `train <= 2022` (1.44M), `val == 2023` (393k), `test == 2024` (416k).
-  2. **Spatial Held-Out Stations:** Stratified by cluster with zero station overlap (`train`: 35 stations / 1.44M, `val`: 8 / 344k, `test`: 11 / 471k).
-  - Training uses a cluster-balanced `90,000`-row deterministic subsample per seed (retaining 100% of Pune & Nagpur train rows) so Delhi-NCR does not overwhelm smaller cities; validation and test metrics always evaluate on **100%** of real val/test rows.
+  1. **Temporal OOD:** `train <= 2023` (`2,039,344` rows, 59 stations), `val == 2024` (`452,166`, 59 stations), `test == 2025` (`429,735`, 58 stations).
+  2. **Spatial Held-Out Stations:** Stratified by cluster with zero station overlap (`train`: 38 stations / `1,903,355` rows, `val`: 9 stations / `410,921` rows, `test`: 12 unseen stations / `606,969` rows).
+  - Training uses a cluster-balanced `90,000`-row deterministic subsample per seed; validation and test evaluate on **100%** of held-out rows.
 
 ---
 
-## 3. Physics-Constrained Architecture
+## 3. Physics-Constrained Architecture (`16` Features)
 
-`AtmosphericBoxModel` provides an interpretable, strictly positive, strictly wind-monotonic backbone:
+`AtmosphericBoxModel` provides an interpretable, strictly positive, strictly wind-monotonic backbone combining a learnable regional background floor $C_{\text{bg}}$, local source term $Q_{\text{local}}(x_{\text{src}})$, effective mixing velocity $v_0$, and hygroscopic relative-humidity growth $f_{\text{RH}}$:
 
-$$\widehat{\text{PM}}_{2.5}^{\text{phys}}(x) = \frac{\text{softplus}(w^\top x_{\text{src}} + b) + 1}{v_{\text{wind}} + v_0} \cdot \left(1 + \alpha_{\text{RH}} \max\!\left(0, \tfrac{\text{RH}}{100} - 0.5\right)^2\right)$$
+$$\widehat{\text{PM}}_{2.5}^{\text{phys}}(x) = \left[ C_{\text{bg}} + \frac{\text{softplus}(w^\top x_{\text{src}} + b) + 1}{v_{\text{wind}} + v_0} \right] \cdot \left[1 + \alpha_{\text{RH}} \max\!\left(0, \tfrac{\text{RH}}{100} - 0.5\right)^2\right]$$
 
-with learned $v_0 = \text{softplus}(v_{0,\text{raw}}) + 0.15 > 0$ (converges to `0.73 ± 0.03 m/s`) and $\alpha_{\text{RH}} = \text{softplus}(\alpha_{\text{raw}}) \ge 0$ (converges to `1.13 ± 0.11`).
+with $C_{\text{bg}} = \text{softplus}(c_{\text{bg,raw}}) \ge 0$, $v_0 = \text{softplus}(v_{0,\text{raw}}) + 0.15 > 0$, and $\alpha_{\text{RH}} = \text{softplus}(\alpha_{\text{raw}}) \ge 0$. Because $Q_{\text{local}} > 0$ and $f_{\text{RH}} \ge 1$, the backbone guarantees $\widehat{\text{PM}}_{2.5}^{\text{phys}} > 0$ and $\partial \widehat{\text{PM}}_{2.5}^{\text{phys}}/\partial v_{\text{wind}} < 0$ everywhere.
 
-`VayuPINN` wraps this backbone with a `[64, 64, 32]` SiLU residual MLP via a bounded log-multiplier:
+`PravaahPINN` wraps this backbone in a bounded log-multiplicative residual MLP (`[64, 64, 32]`, SiLU, dropout `0.05`):
 
 $$\widehat{\text{PM}}_{2.5}(x) = \widehat{\text{PM}}_{2.5}^{\text{phys}}(x) \cdot \exp\!\left(1.2 \cdot \tanh(\text{MLP}_{\text{res}}(x_{\text{norm}}))\right)$$
 
-1. **Exact Non-Negativity:** $\widehat{\text{PM}}_{2.5} > 0$ by construction (`0.00%` violations).
-2. **Autograd Wind-Dilution Constraint:** $\mathcal{L} = \mathcal{L}_{\text{Huber}}(\widehat{y}, y) + \lambda_{\text{mono}} \cdot \mathbb{E}\!\left[\text{ReLU}\!\left(\frac{\partial \widehat{y}}{\partial v_{\text{wind}}}\right)^2\right]$, computed via `torch.autograd.grad(..., create_graph=True)`.
+1. **Exact Non-Negativity:** $\widehat{\text{PM}}_{2.5} > 0$ identically (`0.00%` negative violations).
+2. **Autograd Wind-Dilution Regularizer:** $\mathcal{L} = \mathcal{L}_{\text{Huber}}(\widehat{y}, y;\delta=25) + \lambda_{\text{mono}} \cdot \mathbb{E}\!\left[\text{ReLU}\!\left(\frac{\partial \widehat{y}}{\partial v_{\text{wind}}}\right)^2\right]$ with $\lambda_{\text{mono}} = 5.0$, using dual learning rates (`lr_phys = 3 × lr_nn`, zero weight decay on physical parameters).
 
 ---
 
-## 4. 5-Seed Benchmark Results
+## 4. 5-Seed Benchmark Results (`2019–2025` Audit)
 
-### (a) Strict Temporal OOD Split (Test Year: 2024, `N = 416,140`)
+### (a) Strict Temporal OOD Split (Test Year: `2025`, `N = 429,735`)
 
-| Model | R² ↑ | MAE (µg/m³) ↓ | RMSE (µg/m³) ↓ | GRAP-IV F1 ↑ | Neg. Viol. (%) ↓ | Mono. Viol. (%) ↓ |
+| Model | $R^2$ $\uparrow$ | MAE ($\mu\text{g/m}^3$) $\downarrow$ | RMSE ($\mu\text{g/m}^3$) $\downarrow$ | GRAP-IV F1 $\uparrow$ | Neg. Viol. (%) $\downarrow$ | Mono. Viol. (%) $\downarrow$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **PhysicsBox (Only)** | `0.168 ± 0.001` | `50.23 ± 0.04` | `82.49 ± 0.04` | `0.011 ± 0.000` | `0.00` | **`0.00`** |
-| **HistGBR** | `0.511 ± 0.003` | `38.42 ± 0.09` | `63.22 ± 0.17` | **`0.437 ± 0.007`** | `0.01` | `16.10 ± 1.78` |
-| **Unconstrained MLP** | **`0.519 ± 0.010`** | **`36.64 ± 0.30`** | **`62.69 ± 0.62`** | `0.351 ± 0.032` | `0.001` | `3.22 ± 0.72` |
-| **Hybrid (`lam=0`)** | `0.494 ± 0.004` | `37.23 ± 0.22` | `64.28 ± 0.27` | `0.327 ± 0.008` | `0.00` | `19.14 ± 2.50` |
-| **VAYU-PINN (`lam=5`)** | `0.488 ± 0.011` | `37.36 ± 0.30` | `64.71 ± 0.67` | `0.308 ± 0.009` | **`0.00`** | **`1.69 ± 0.43`** |
+| **PhysicsBox (Only)** | `0.371 ± 0.003` | `39.44 ± 0.01` | `68.90 ± 0.14` | `0.002 ± 0.001` | `0.00` | **`0.00`** |
+| **HistGBR** | `0.594 ± 0.004` | `34.71 ± 0.25` | `55.35 ± 0.30` | **`0.527 ± 0.006`** | `0.00` | `11.80 ± 1.59` |
+| **Unconstrained MLP** | **`0.618 ± 0.004`** | **`31.77 ± 0.13`** | **`53.67 ± 0.24`** | `0.439 ± 0.030` | `0.001` | `15.66 ± 2.30` |
+| **Hybrid (`lam=0`)** | `0.606 ± 0.005` | `31.88 ± 0.17` | `54.48 ± 0.32` | `0.392 ± 0.023` | `0.00` | `12.95 ± 2.74` |
+| **PRAVAAH / PRAVAAH (`lam=5`)** | `0.611 ± 0.004` | `31.85 ± 0.23` | `54.17 ± 0.29` | `0.406 ± 0.020` | **`0.00`** | **`2.49 ± 0.46`** |
 
-### (b) Held-Out Station Spatial Split (`N = 471,064`, 11 Unseen Stations)
+### (b) Held-Out Station Spatial Split (`N = 606,969`, `12` Unseen Stations)
 
-| Model | R² ↑ | MAE (µg/m³) ↓ | RMSE (µg/m³) ↓ | GRAP-IV F1 ↑ | Neg. Viol. (%) ↓ | Mono. Viol. (%) ↓ |
+| Model | $R^2$ $\uparrow$ | MAE ($\mu\text{g/m}^3$) $\downarrow$ | RMSE ($\mu\text{g/m}^3$) $\downarrow$ | GRAP-IV F1 $\uparrow$ | Neg. Viol. (%) $\downarrow$ | Mono. Viol. (%) $\downarrow$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **PhysicsBox (Only)** | `0.128 ± 0.001` | `54.41 ± 0.07` | `87.43 ± 0.07` | `0.021 ± 0.001` | `0.00` | **`0.00`** |
-| **HistGBR** | **`0.583 ± 0.002`** | `36.85 ± 0.09` | **`60.47 ± 0.11`** | **`0.540 ± 0.002`** | `0.00` | `9.73 ± 0.95` |
-| **Unconstrained MLP** | `0.547 ± 0.002` | **`36.17 ± 0.15`** | `63.03 ± 0.13` | `0.429 ± 0.011` | `0.007` | `5.28 ± 0.83` |
-| **Hybrid (`lam=0`)** | `0.495 ± 0.002` | `37.52 ± 0.14` | `66.55 ± 0.12` | `0.370 ± 0.019` | `0.00` | `10.28 ± 1.18` |
-| **VAYU-PINN (`lam=5`)** | `0.493 ± 0.001` | `37.78 ± 0.19` | `66.66 ± 0.07` | `0.379 ± 0.016` | **`0.00`** | **`1.09 ± 0.33`** |
+| **PhysicsBox (Only)** | `0.314 ± 0.005` | `43.07 ± 0.11` | `77.14 ± 0.29` | `0.004 ± 0.001` | `0.00` | **`0.00`** |
+| **HistGBR** | **`0.623 ± 0.003`** | `34.98 ± 0.07` | **`57.18 ± 0.25`** | **`0.477 ± 0.006`** | `0.00` | `8.81 ± 1.52` |
+| **Unconstrained MLP** | `0.589 ± 0.007` | `34.44 ± 0.21` | `59.67 ± 0.49` | `0.354 ± 0.025` | `0.00` | `13.29 ± 2.81` |
+| **Hybrid (`lam=0`)** | `0.581 ± 0.009` | `34.60 ± 0.25` | `60.28 ± 0.63` | `0.306 ± 0.050` | `0.00` | `13.72 ± 1.88` |
+| **PRAVAAH / PRAVAAH (`lam=5`)** | `0.587 ± 0.006` | **`34.33 ± 0.23`** | `59.83 ± 0.47` | `0.326 ± 0.028` | **`0.00`** | **`2.94 ± 0.91`** |
 
 ![5-Seed Temporal and Spatial Benchmark](outputs/figures/02_benchmark_temporal_spatial.png)
 
-![Ceteris-Paribus Wind Monotonicity Profiles](outputs/figures/03_physics_monotonicity_profiles.png)
+### (c) High-Wind OOD Extrapolation (`Delhi-NCR 2025`: Train `WS <= 2.5 m/s` $\to$ Test `WS > 3.0 m/s`, `N = 16,649`)
 
-![Bounded Residual Distribution and GRAP-IV Precision-Recall](outputs/figures/06_residual_and_grap_iv_pr.png)
+Training on `100,000` calm-to-moderate hours (`<= 2023`) and testing on unseen `2025` high-wind hours (`WS > 3.0 m/s` out of `337,298` Delhi-NCR test rows):
+- **`HistGBR`:** $R^2 = 0.555$, MAE $= 22.01\,\mu\text{g/m}^3$, consistent positive flat-leaf bias (`+6.61 µg/m³` mean bias).
+- **`Unconstrained MLP`:** $R^2 = 0.390$, MAE $= 21.43\,\mu\text{g/m}^3$, mean bias `-7.34 µg/m³`.
+- **`PRAVAAH` (`lam=5`):** $R^2 = 0.363$, MAE $= 22.17\,\mu\text{g/m}^3$, mean bias `-7.86 µg/m³`.
+- **`PhysicsBox` (with $C_{\text{bg}}$):** tracks `44.17 -> 40.69 µg/m³` across `3.25–6.75 m/s` (`MAE = 26.28 µg/m³`), cleanly exposing the **0-D dispersion boundary at `WS = 6.25–6.75 m/s`**: real Delhi-NCR $\text{PM}_{2.5}$ rebounds from `38.40` to **`65.26 µg/m³`** due to pre-monsoon *Andhi* dust resuspension, which increases rather than decreases with surface wind speed.
 
-### (c) High-Wind OOD Extrapolation Audit (Delhi-NCR 2024: `Train WS <= 2.5 m/s` -> `Test WS > 3.0 m/s`)
+![High-Wind OOD Extrapolation](outputs/figures/07_wind_ood_extrapolation.png)
 
-To test whether the $1/(v_{\text{wind}} + v_0)$ prior improves extrapolation into unseen wind regimes (analogous to aging extrapolation in `CHAMP-PV`), we trained all four models strictly on `WS <= 2.5 m/s` (`<= 2023`) and evaluated binned predictions against real 2024 CPCB observations up to `7.0 m/s`:
-
-![High-Wind OOD Extrapolation on Delhi-NCR 2024](outputs/figures/07_wind_ood_extrapolation.png)
-
-- **Key Physical Insight (Adding Regional Background `C_bg` + Dust-Storm Limit):** Adding a learnable regional background floor $C_{\text{bg}} \ge 0$ to the box model ($\widehat{\text{PM}}_{2.5}^{\text{phys}} = [C_{\text{bg}} + Q_{\text{local}} / (v_{\text{wind}} + v_0)] \cdot f_{\text{RH}}$) allows `VAYU-PINN` to track actual Delhi-NCR CPCB observations closely across `0.0–4.8 m/s` and beat `HistGBR` on unseen OOD high-wind MAE (`25.7` vs. `27.1 µg/m³`, vs. `HistGBR`'s `+7.9 µg/m³` flat-tree bias). At **`5.0–6.0 m/s`**, real Delhi-NCR PM2.5 rebounds to `~90 µg/m³` due to **pre-monsoon dust resuspension / regional dust transport (`Andhi`)**, where pure dilution still slightly under-predicts (`VAYU-PINN` bias `-10.6 µg/m³`; `Physics Box` OOD MAE `32.6`, bias `-15.9 µg/m³`) — cleanly illustrating the physical boundary of a 0-D dispersion prior.
-
-**Core Scientific Finding:** Adding a physics backbone *without* the autograd penalty (`Hybrid, lam=0`) still lets the residual MLP override wind dilution (`19.1%` temporal / `10.3%` spatial violations). Turning on `lam_mono = 5.0` cuts violations **~10×** (`1.69%` temporal / `1.09%` spatial) with minimal accuracy cost (`ΔMAE ≈ +0.13 µg/m³` vs `lam=0`), while `HistGBR` remains stronger on raw point-wise `R²` and GRAP-IV F1 at the expense of `10–16%` unphysical wind-response inversions.
+**Core Scientific Finding:** Adding a physics backbone without the autograd derivative constraint (`Hybrid, lam=0`) still allows the neural residual to invert wind dilution (`12.95%` temporal / `13.72%` spatial violations). Enabling `lam_mono = 5.0` cuts violations **`5.2×` vs `lam=0`** and **`6.3×` vs unconstrained MLP** temporally (`15.66% -> 2.49%`), improves temporal `R²` (`0.611`) and spatial `MAE` (`34.33 µg/m³`) over `HistGBR`, while avoiding the step-function wind plateau artifacts (`HistGBR` at `151.54 µg/m³`) seen in Ceteris-Paribus sweeps.
 
 ---
 
 ## 5. ONNX Runtime CPU Deployment & Drift Guardrail
 
-| Backend | Artifact Size | p50 Latency (batch=256) | p95 Latency | Throughput (samples/s) | 2024 Test R² | 2024 Test MAE | Guardrail |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
-| **PyTorch FP32** | 37.9 KB | `0.527 ms` | `2.209 ms` | 486k | `0.4966` | `37.135` | Baseline |
-| **ONNX FP32** | 35.6 KB | **`0.153 ms`** (3.45×) | **`0.197 ms`** | **1.68M** | `0.4966` | `37.135` | Exact (`max diff 1.2e-4`) |
-| **ONNX INT8** | **23.6 KB** | `0.220 ms` (2.40×) | `0.257 ms` | 1.16M | `0.4968` | `37.142` | **PASS** (`ΔR²=-0.0002`, `ΔMAE=+0.007`) |
+Evaluated on full `2025` temporal test split (`429,735` rows; latency over `100` timed runs after `15` warmups at `batch_size = 256`, `opset = 17`):
 
-*Systems observation:* Because the network is compact (`[64, 64, 32]`), dynamic INT8 quantization reduces disk footprint by `34%` and passes the drift guardrail (`ΔR² ≤ 0.01`, `ΔMAE ≤ 1.0`), whereas ONNX FP32 achieves the lowest CPU latency (`0.153 ms`) by avoiding runtime quantize/dequantize overhead on small matrices.
+| Backend | Size | p50 Latency | p95 Latency | Throughput | `2025` Test $R^2$ | `2025` Test MAE | Guardrail |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| **PyTorch FP32** | — | `0.3627 ms` | `0.6008 ms` | `705,792 /s` | `0.6187` | `31.462` | Baseline |
+| **ONNX FP32** | `35.83 KB` | **`0.1182 ms`** (`3.07×`) | **`0.1657 ms`** | **`2,166,490 /s`** | `0.6187` | `31.462` | Exact (`max |Δ| = 1.53e-4`) |
+| **ONNX INT8** | **`23.93 KB`** | `0.1804 ms` (`2.01×`) | `0.4626 ms` | `1,418,896 /s` | `0.6185` | `31.469` | **PASS** (`ΔR² = -0.0002`, `ΔMAE = +0.007`) |
 
 ![ONNX CPU Latency and Drift Guardrail](outputs/figures/05_onnx_latency_and_drift.png)
 
 ---
 
-## 6. Honest Limitations & Future Work
+## 6. Empirical Regimes & Honest Limitations
 
-1. **Pune Out-of-Distribution Shift (`R² = -0.15`, `MAE = 22.4 µg/m³`):** In Pune, `63–87%` of meteorological channels are missing across stations, and 3 of the 4 eligible Pune stations only came online in 2023–2024 (`Karve Road` alone spans 2019–2022). Training on 2019–2022 and testing on 2024 therefore suffers from severe covariate/station-mix shift.
-2. **GRAP-IV Tail Recall:** Huber loss stabilizes noisy CPCB sensors but under-predicts rare extreme smog spikes (`>250 µg/m³`, `VayuPINN` recall `0.21–0.29` vs. `HistGBR` `0.38–0.55`). Adding asymmetric tail-weighted loss or boundary-layer height (ERA5 PBLH) would improve extreme-episode recall.
-3. **Box-Model Simplicity:** A 0-D box model omits upwind transport (e.g., stubble-burning trajectories into Delhi-NCR) and vertical mixing height; incorporating wind-direction advection and reanalysis PBLH is the natural next step.
+1. **Nagpur Multi-Station Paradox ($\rho_{\text{Spearman}} = +0.1499$):** Unlike Delhi-NCR (`-0.2651`) and Chennai (`-0.1100`), pooling raw Nagpur `2019–2025` hours yields a *positive* wind correlation because Nagpur expanded from `1` calm background station (`2019–2022`, mean `WS 0.45–0.58 m/s`, `PM2.5 ~34–46`) to `4` urban stations (`2023–2025`, mean `WS ~1.04 m/s`, `PM2.5 ~45–48`) — a textbook Simpson's-paradox regime shift.
+2. **Chennai Coastal Variance (`R² = 0.0975` in 2025 audit):** Chennai (`91.29%` missing ambient temperature `AT`) is dominated by sea-breeze recirculation and low mean concentrations (`30.88 µg/m³`), leaving modest linear signal for meteorological predictors alone, yet low MAE (`15.64 µg/m³`).
+3. **GRAP-IV Tail Recall & 0-D Box Limits:** Huber loss (`delta = 25.0`) protects training from `1000 µg/m³` sensor spikes but limits extreme `>250 µg/m³` recall (`0.305` vs `HistGBR` `0.495`), and a 0-D box model omits upwind advection (agricultural burning plumes) and reanalysis PBLH.

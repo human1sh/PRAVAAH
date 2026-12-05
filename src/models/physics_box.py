@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 from src.data.features import RH_IDX, SOURCE_FEATURE_INDICES, WS_IDX
 

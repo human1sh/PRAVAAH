@@ -1,4 +1,4 @@
-"""Publication-grade numbered diagnostic figures for VAYU-PINN."""
+"""Publication-grade numbered diagnostic figures for PRAVAAH."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -37,16 +38,16 @@ MODEL_LABELS = {
     "PhysicsBox": "Physics Box",
     "HistGBR": "HistGBR",
     "UnconstrainedMLP": "MLP (Unconst.)",
-    "VayuPINN_lam0": "Hybrid (lam=0)",
-    "VayuPINN_mono": "VAYU-PINN",
+    "PravaahPINN_lam0": "Hybrid (lam=0)",
+    "PravaahPINN_mono": "PRAVAAH",
 }
 
 MODEL_COLORS = {
     "PhysicsBox": "#7f8c8d",
     "HistGBR": "#2c3e50",
     "UnconstrainedMLP": "#e74c3c",
-    "VayuPINN_lam0": "#f39c12",
-    "VayuPINN_mono": "#16a085",
+    "PravaahPINN_lam0": "#f39c12",
+    "PravaahPINN_mono": "#16a085",
 }
 
 
@@ -110,7 +111,7 @@ def plot_01_data_audit(reports_dir: Path, figures_dir: Path) -> Path:
 
 def plot_02_benchmark(reports_dir: Path, figures_dir: Path) -> Path:
     bench = _load_json(reports_dir / "benchmark_results.json")
-    models = ["PhysicsBox", "HistGBR", "UnconstrainedMLP", "VayuPINN_lam0", "VayuPINN_mono"]
+    models = ["PhysicsBox", "HistGBR", "UnconstrainedMLP", "PravaahPINN_lam0", "PravaahPINN_mono"]
     labels = [MODEL_LABELS[m] for m in models]
     colors = [MODEL_COLORS[m] for m in models]
 
@@ -164,15 +165,15 @@ def plot_03_monotonicity_profiles(reports_dir: Path, figures_dir: Path) -> Path:
     clusters = ["Delhi-NCR", "Nagpur", "Chennai"]
 
     fig, axes = plt.subplots(1, 3, figsize=(13.2, 4.0), sharey=False)
-    plot_models = ["HistGBR", "UnconstrainedMLP", "VayuPINN_lam0", "VayuPINN_mono"]
+    plot_models = ["HistGBR", "UnconstrainedMLP", "PravaahPINN_lam0", "PravaahPINN_mono"]
 
     for ax, cl in zip(axes, clusters):
         curves = prof["clusters"].get(cl, {})
         for m in plot_models:
             if m not in curves:
                 continue
-            ls = "-" if m == "VayuPINN_mono" else "--"
-            lw = 2.5 if m == "VayuPINN_mono" else 1.6
+            ls = "-" if m == "PravaahPINN_mono" else "--"
+            lw = 2.5 if m == "PravaahPINN_mono" else 1.6
             ax.plot(ws, curves[m], linestyle=ls, linewidth=lw, label=MODEL_LABELS[m], color=MODEL_COLORS[m])
         ax.set_title(f"{cl} (Winter Median Scene)")
         ax.set_xlabel("Wind Speed v_wind (m/s)")
@@ -289,7 +290,7 @@ def plot_05_onnx_benchmark(reports_dir: Path, figures_dir: Path) -> Path:
 def plot_06_residual_and_grap_iv_pr(cfg: dict[str, Any], figures_dir: Path) -> Path:
     """Plot bounded residual multiplier distribution & GRAP-IV Precision-Recall / ROC curves."""
     import torch
-    from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score, roc_curve
+    from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score
 
     from src.data.features import LeakFreePreprocessor
     from src.data.splits import build_temporal_split, load_modeling_panel
@@ -299,8 +300,8 @@ def plot_06_residual_and_grap_iv_pr(cfg: dict[str, Any], figures_dir: Path) -> P
     processed_dir = resolve_path(cfg, cfg["paths"]["processed_dir"])
     grap_iv = float(cfg["physics"]["grap_iv_severe_pm25"])
 
-    model = load_saved_pinn(models_dir / "vayu_pinn_temporal_best.pt")
-    panel = load_modeling_panel(str(processed_dir / "vayu_hourly_2019_2025.parquet"), cfg)
+    model = load_saved_pinn(models_dir / "pravaah_temporal_best.pt")
+    panel = load_modeling_panel(str(processed_dir / "pravaah_hourly_2019_2025.parquet"), cfg)
     split = build_temporal_split(panel, cfg)
     prep = LeakFreePreprocessor.fit(split.train)
     x_test = prep.transform_raw(split.test)
@@ -342,7 +343,7 @@ def plot_06_residual_and_grap_iv_pr(cfg: dict[str, Any], figures_dir: Path) -> P
     # Right: GRAP-IV Severe Episode (>250 ug/m^3) Precision-Recall & ROC summary
     ax = axes[1]
     for label, scores, color, ls in [
-        ("VAYU-PINN (Full)", y_pinn, "#16a085", "-"),
+        ("PRAVAAH (Full)", y_pinn, "#16a085", "-"),
         ("Physics Backbone Only", y_phys, "#7f8c8d", "--"),
     ]:
         prec, rec, _ = precision_recall_curve(y_true_sev, scores)
@@ -387,7 +388,7 @@ def plot_07_wind_ood_extrapolation(reports_dir: Path, figures_dir: Path) -> Path
         ("HistGBR", f"HistGBR (OOD MAE={ood_m['HistGBR']['mae']:.1f})", "#d95f02", "--", 2.0),
         ("UnconstrainedMLP", f"MLP Unconstrained (OOD MAE={ood_m['UnconstrainedMLP']['mae']:.1f})", "#e7298a", "--", 2.0),
         ("PhysicsBox", f"Physics Box Only (OOD MAE={ood_m['PhysicsBox']['mae']:.1f})", "#7570b3", "-", 1.9),
-        ("VayuPINN_mono", f"VAYU-PINN (OOD MAE={ood_m['VayuPINN_mono']['mae']:.1f})", "#16a085", "-", 2.8),
+        ("PravaahPINN_mono", f"PRAVAAH (OOD MAE={ood_m['PravaahPINN_mono']['mae']:.1f})", "#16a085", "-", 2.8),
     ]
 
     for key, label, color, fmt, lw in styles:

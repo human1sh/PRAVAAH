@@ -36,7 +36,7 @@
       "neg_violation_pct": 0.0,
       "mean_bias_ugm3": -7.34
     },
-    "VayuPINN_mono": {
+    "PravaahPINN_mono": {
       "r2": 0.3633,
       "mae": 22.169,
       "rmse": 40.9,
@@ -144,7 +144,7 @@
       41.4,
       40.69
     ],
-    "VayuPINN_mono": [
+    "PravaahPINN_mono": [
       130.39,
       98.73,
       78.81,

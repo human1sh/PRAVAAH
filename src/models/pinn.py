@@ -1,4 +1,4 @@
-"""Hybrid Physics-Constrained Neural Network (VAYU-PINN) with Autograd Monotonicity Penalty."""
+"""Hybrid Physics-Constrained Neural Network (PRAVAAH) with Autograd Monotonicity Penalty."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ from typing import Any
 
 import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from src.data.features import WS_IDX
 from src.models.physics_box import AtmosphericBoxModel
 
 
-class VayuPINN(nn.Module):
+class PravaahPINN(nn.Module):
     """Algebraic Atmospheric Dispersion Backbone + Bounded Log-Multiplicative Residual MLP.
 
     Prediction:
@@ -92,7 +92,7 @@ def build_optimizer_param_groups(
     for name, param in model.named_parameters():
         if not param.requires_grad:
             continue
-        if name.startswith("residual_mlp.") or name.startswith("net."):
+        if name.startswith(("residual_mlp.", "net.")):
             nn_params.append(param)
         else:
             phys_params.append(param)
@@ -121,7 +121,7 @@ def train_torch_model(
     lam_mono: float = 0.0,
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Train a PyTorch model (Box, MLP, or VayuPINN) with dual physics/NN LRs and early stopping."""
+    """Train a PyTorch model (Box, MLP, or PravaahPINN) with dual physics/NN LRs and early stopping."""
     torch.manual_seed(seed)
     np.random.seed(seed)
 
@@ -131,7 +131,7 @@ def train_torch_model(
     )
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, drop_last=False)
 
-    x_val_t = torch.from_numpy(x_val.astype(np.float32))
+    torch.from_numpy(x_val.astype(np.float32))
     y_val_t = torch.from_numpy(y_val.astype(np.float32))
 
     param_groups = build_optimizer_param_groups(

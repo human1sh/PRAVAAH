@@ -1,4 +1,4 @@
-"""VAYU-PINN CLI — Reproducible Physics-Constrained Urban Air Quality & NCAP Modeling Pipeline."""
+"""PRAVAAH CLI — Reproducible Physics-Constrained Urban Air Quality & NCAP Modeling Pipeline."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def cmd_ingest(cfg: dict[str, Any], years: list[int] | None = None, force: bool 
 
 def cmd_audit(cfg: dict[str, Any]) -> dict[str, Any]:
     report = run_dataset_audit(cfg)
-    print("\n=== VAYU-PINN Dataset Audit ===")
+    print("\n=== PRAVAAH Dataset Audit ===")
     print(json.dumps(report["dataset_overview"], indent=2))
     audit_path = resolve_path(cfg, cfg["paths"]["reports_dir"]) / "dataset_audit.json"
     print(f"Saved audit report to {audit_path}")
@@ -83,8 +83,8 @@ def cmd_figures(cfg: dict[str, Any]) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="vayu-pinn",
-        description="VAYU-PINN: Physics-Constrained Urban Air Quality & NCAP Health-Risk Modeling (India 2024)",
+        prog="pravaah",
+        description="PRAVAAH: Physics-Constrained Urban Air Quality & NCAP Health-Risk Modeling (India 2024)",
     )
     parser.add_argument("--config", type=str, default=None, help="Path to YAML configuration file")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -95,7 +95,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("audit", help="Run QA/QC, missingness, wind-dilution, and NCAP/GRAP-IV data audit")
     sub.add_parser("benchmark", help="Run 5-seed Temporal OOD and Spatial Held-Out benchmark")
-    sub.add_parser("export", help="Export VayuPINN to ONNX FP32/INT8 and run CPU latency & drift audit")
+    sub.add_parser("export", help="Export PravaahPINN to ONNX FP32/INT8 and run CPU latency & drift audit")
     sub.add_parser("ncap-audit", help="Run meteorology-normalized 2024 NCAP & GRAP-IV audit")
     sub.add_parser("wind-ood", help="Run High-Wind OOD Extrapolation experiment (WS <= 2.5 -> WS > 3.0 m/s)")
     sub.add_parser("figures", help="Generate numbered diagnostic figures in outputs/figures/")

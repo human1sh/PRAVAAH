@@ -1,4 +1,4 @@
-"""Leak-free temporal OOD and held-out station spatial splitting for VAYU-PINN."""
+"""Leak-free temporal OOD and held-out station spatial splitting for PRAVAAH."""
 
 from __future__ import annotations
 
@@ -80,8 +80,8 @@ def build_spatial_split(panel: pd.DataFrame, cfg: dict[str, Any], seed: int = 42
         rng.shuffle(sids)
         n = len(sids)
         # Ensure at least 1 test and 1 val station per cluster when n >= 3
-        n_test = max(1, int(round(n * test_frac))) if n >= 3 else 0
-        n_val = max(1, int(round(n * val_frac))) if n >= 4 else 0
+        n_test = max(1, round(n * test_frac)) if n >= 3 else 0
+        n_val = max(1, round(n * val_frac)) if n >= 4 else 0
         n_train = n - n_test - n_val
         if n_train < 1:
             n_train = 1

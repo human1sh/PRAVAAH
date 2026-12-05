@@ -17,13 +17,13 @@ from src.config import resolve_path
 from src.data.features import LeakFreePreprocessor
 from src.data.splits import build_temporal_split, load_modeling_panel
 from src.eval.metrics import evaluate_predictions
-from src.models.pinn import VayuPINN, predict_torch_batched
+from src.models.pinn import PravaahPINN, predict_torch_batched
 
 
-def load_saved_pinn(ckpt_path: Path) -> VayuPINN:
-    """Reconstruct VayuPINN from a saved checkpoint."""
+def load_saved_pinn(ckpt_path: Path) -> PravaahPINN:
+    """Reconstruct PravaahPINN from a saved checkpoint."""
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
-    model = VayuPINN(
+    model = PravaahPINN(
         feat_mean=torch.from_numpy(np.asarray(ckpt["feat_mean"], dtype=np.float32)),
         feat_std=torch.from_numpy(np.asarray(ckpt["feat_std"], dtype=np.float32)),
         hidden_dims=list(ckpt["hidden_dims"]),
@@ -69,17 +69,17 @@ def _ort_predict_batched(sess: ort.InferenceSession, x_raw: np.ndarray, batch_si
 
 
 def export_and_benchmark_onnx(cfg: dict[str, Any]) -> dict[str, Any]:
-    """Export trained VayuPINN to ONNX FP32 & INT8, benchmark CPU latency, and check drift guardrails."""
+    """Export trained PravaahPINN to ONNX FP32 & INT8, benchmark CPU latency, and check drift guardrails."""
     models_dir = resolve_path(cfg, cfg["paths"]["models_dir"])
     processed_dir = resolve_path(cfg, cfg["paths"]["processed_dir"])
     reports_dir = resolve_path(cfg, cfg["paths"]["reports_dir"])
     reports_dir.mkdir(parents=True, exist_ok=True)
 
-    ckpt_path = models_dir / "vayu_pinn_temporal_best.pt"
+    ckpt_path = models_dir / "pravaah_temporal_best.pt"
     model = load_saved_pinn(ckpt_path)
 
     # Load temporal test split for accuracy parity & drift verification
-    panel = load_modeling_panel(str(processed_dir / "vayu_hourly_2019_2025.parquet"), cfg)
+    panel = load_modeling_panel(str(processed_dir / "pravaah_hourly_2019_2025.parquet"), cfg)
     split = build_temporal_split(panel, cfg)
     prep = LeakFreePreprocessor.fit(split.train)
     x_test = prep.transform_raw(split.test)
@@ -91,8 +91,8 @@ def export_and_benchmark_onnx(cfg: dict[str, Any]) -> dict[str, Any]:
     runs = int(cfg["onnx"]["benchmark_runs"])
     grap_iv = float(cfg["physics"]["grap_iv_severe_pm25"])
 
-    fp32_path = models_dir / "vayu_pinn_fp32.onnx"
-    int8_path = models_dir / "vayu_pinn_int8.onnx"
+    fp32_path = models_dir / "pravaah_fp32.onnx"
+    int8_path = models_dir / "pravaah_int8.onnx"
 
     dummy = torch.from_numpy(x_test[:batch_size].astype(np.float32))
     torch.onnx.export(

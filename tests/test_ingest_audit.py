@@ -1,4 +1,4 @@
-"""Unit tests for VAYU-PINN data ingestion, QA/QC bounds, hourly aggregation, and audit."""
+"""Unit tests for PRAVAAH data ingestion, QA/QC bounds, hourly aggregation, and audit."""
 
 from __future__ import annotations
 

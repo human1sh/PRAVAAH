@@ -1,4 +1,4 @@
-"""Meteorology-normalized 2024 NCAP compliance & GRAP-IV alert audit using VAYU-PINN."""
+"""Meteorology-normalized 2024 NCAP compliance & GRAP-IV alert audit using PRAVAAH."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from src.config import resolve_path
-from src.data.features import FEATURE_NAMES, LeakFreePreprocessor, METEO_COLS
+from src.data.features import FEATURE_NAMES, METEO_COLS, LeakFreePreprocessor
 from src.data.splits import build_temporal_split, load_modeling_panel
 from src.deploy.onnx_bench import load_saved_pinn
 from src.eval.metrics import evaluate_predictions
@@ -21,7 +21,7 @@ def run_ncap_2024_audit(cfg: dict[str, Any]) -> dict[str, Any]:
 
     Method (Counterfactual Meteorology Normalization):
       1. Compute 2019-2023 climatological median meteorology (ws, rh, at, sr) per (cluster, month, hour).
-      2. Evaluate trained VayuPINN on:
+      2. Evaluate trained PravaahPINN on:
            (a) Actual 2024 features -> y_hat_2024_actual
            (b) 2024 non-meteo features + 2019-2023 climatological meteorology -> y_hat_2024_clim_meteo
       3. Weather Stagnation / Ventilation Effect = mean(y_hat_2024_actual - y_hat_2024_clim_meteo)
@@ -34,10 +34,10 @@ def run_ncap_2024_audit(cfg: dict[str, Any]) -> dict[str, Any]:
     reports_dir = resolve_path(cfg, cfg["paths"]["reports_dir"])
     reports_dir.mkdir(parents=True, exist_ok=True)
 
-    panel = load_modeling_panel(str(processed_dir / "vayu_hourly_2019_2025.parquet"), cfg)
+    panel = load_modeling_panel(str(processed_dir / "pravaah_hourly_2019_2025.parquet"), cfg)
     split = build_temporal_split(panel, cfg)
     prep = LeakFreePreprocessor.fit(split.train)
-    model = load_saved_pinn(models_dir / "vayu_pinn_temporal_best.pt")
+    model = load_saved_pinn(models_dir / "pravaah_temporal_best.pt")
 
     naaqs_annual = float(cfg["physics"]["naaqs_annual_pm25"])
     naaqs_24h = float(cfg["physics"]["naaqs_24h_pm25"])

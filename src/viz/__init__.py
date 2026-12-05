@@ -1,1 +1,1 @@
-"""Publication-grade diagnostic figures for VAYU-PINN."""
+"""Publication-grade diagnostic figures for PRAVAAH."""

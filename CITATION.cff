@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "PRAVAAH: Physics-Constrained Urban Air Quality & NCAP Health-Risk Modeling"
+version: 1.0.0
+type: software
+license: MIT
+repository-code: "https://github.com/human1sh/PRAVAAH"
+authors:
+  - family-names: Bhisikar
+    given-names: Himanshu Abhay

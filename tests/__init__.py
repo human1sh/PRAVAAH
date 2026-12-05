@@ -1,1 +1,1 @@
-"""Automated unit and integration tests for VAYU-PINN."""
+"""Automated unit and integration tests for PRAVAAH."""

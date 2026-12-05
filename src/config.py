@@ -1,4 +1,4 @@
-"""Configuration loading and path resolution for VAYU-PINN."""
+"""Configuration loading and path resolution for PRAVAAH."""
 
 from __future__ import annotations
 

@@ -2,9 +2,9 @@
   "batch_size": 256,
   "opset": 17,
   "artifacts": {
-    "fp32_onnx": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/Others/Old-Linkedin/5_VAYU-PINN/outputs/models/vayu_pinn_fp32.onnx",
+    "fp32_onnx": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/Others/Old-Linkedin/5_PRAVAAH/outputs/models/pravaah_fp32.onnx",
     "fp32_size_kb": 35.83,
-    "int8_onnx": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/Others/Old-Linkedin/5_VAYU-PINN/outputs/models/vayu_pinn_int8.onnx",
+    "int8_onnx": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/Others/Old-Linkedin/5_PRAVAAH/outputs/models/pravaah_int8.onnx",
     "int8_size_kb": 23.93
   },
   "latency_cpu": {

@@ -11,7 +11,7 @@ from __future__ import annotations
 import io
 import json
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -74,7 +74,7 @@ class HTTPRangeFile(io.RawIOBase):
         self.bytes_read = 0
         self.requests_count = 0
         self.session = requests.Session()
-        self.session.headers.update({"User-Agent": "VAYU-PINN/1.0"})
+        self.session.headers.update({"User-Agent": "PRAVAAH/1.0"})
 
     def readable(self) -> bool:
         return True
@@ -368,12 +368,12 @@ def ingest_year(
         "row_groups_total": total_rgs,
         "raw_rows_scanned": raw_rows_scanned,
         "raw_rows_matched": raw_rows_matched,
-        "hourly_rows": int(len(hourly_df)),
+        "hourly_rows": len(hourly_df),
         "unique_stations": int(hourly_df["station_id"].nunique()) if not hourly_df.empty else 0,
         "glitch_counts_masked": glitch_counts,
         "elapsed_sec": elapsed_sec,
         "from_cache": False,
-        "ingested_at_utc": datetime.now(timezone.utc).isoformat(),
+        "ingested_at_utc": datetime.now(UTC).isoformat(),
     }
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(year_meta, f, indent=2)
@@ -413,20 +413,20 @@ def ingest_all_years(
         ["cluster", "station_id", "timestamp_ist"]
     ).reset_index(drop=True)
 
-    unified_path = processed_dir / "vayu_hourly_2019_2025.parquet"
+    unified_path = processed_dir / "pravaah_hourly_2019_2025.parquet"
     unified.to_parquet(unified_path, index=False, compression="snappy")
 
     manifest = {
         "source_name": cfg["data"]["source_name"],
         "years": target_years,
         "unified_parquet": str(unified_path),
-        "total_hourly_rows": int(len(unified)),
+        "total_hourly_rows": len(unified),
         "unique_stations": int(unified["station_id"].nunique()),
         "rows_by_cluster": {str(k): int(v) for k, v in unified["cluster"].value_counts().items()},
         "total_remote_mb": round(sum(m["remote_file_mb"] for m in yearly_summaries), 2),
         "total_downloaded_mb": round(sum(m["downloaded_mb"] for m in yearly_summaries), 2),
         "yearly_summaries": yearly_summaries,
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "created_at_utc": datetime.now(UTC).isoformat(),
     }
     manifest_path = reports_dir / "ingestion_manifest.json"
     with open(manifest_path, "w", encoding="utf-8") as f:
