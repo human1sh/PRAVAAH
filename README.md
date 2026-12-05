@@ -12,6 +12,20 @@ Instead of claiming a black-box accuracy breakthrough, this project asks a focus
 
 ---
 
+## Research Summary
+
+| | |
+|---|---|
+| **Question** | Can an algebraic ventilation-dilution backbone plus an autograd wind-monotonicity constraint suppress unphysical predictions on Indian CPCB data while staying competitive with standard ML, and does wind normalisation change NCAP conclusions? |
+| **Approach** | Box-model backbone (strictly positive, decreasing in wind speed) × bounded residual MLP, trained with a penalty on max(0, ∂PM2.5/∂v_wind)². |
+| **Baselines & validation** | HistGBR and an unconstrained MLP; temporal OOD split (train ≤ 2023, val 2024, test 2025) and a held-out-station split; 5 seeds. |
+| **Headline result** | R² 0.611 ± 0.004 vs 0.594 (HistGBR); wind-dilution violations cut 6.3× vs the unconstrained MLP and 4.7× on held-out stations (vs λ=0). Delhi-NCR: ~78% of the apparent 2025 PM2.5 dip is favourable wind. |
+| **Limitations** | The accuracy gain over HistGBR is small (+0.017 R²); the main contribution is physical consistency, not raw accuracy. NCAP-normalised city values are model-based counterfactual point estimates, so differences of a few µg/m³ should be read with caution. Nagpur's 1→4 station expansion confounds its trend. |
+| **Open questions** | Uncertainty intervals on the normalised city values; comparison against established weather-normalisation methods; extension to PM10 and more cities. |
+| **Reproduce** | `pip install -r requirements.txt && pytest -v && python3 main.py all` |
+
+---
+
 ## Key Results (Real 2019–2025 CPCB Data, 5-Seed Benchmark)
 
 - **Dataset**: **4.18M hourly IST records** (`4,175,792` rows) across **71 CPCB stations** (59 modeling-eligible stations; **2.92M** valid `PM2.5 + wind speed` hours), ingested directly from `Vonter/india-cpcb-aqi` GitHub Releases via Parquet row-group pushdown (`926.1 MB` downloaded vs. `3.74 GB` full archives).
